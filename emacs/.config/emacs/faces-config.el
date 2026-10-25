@@ -1,10 +1,5 @@
 ;;; -*- lexical-binding: t -*-
 
-(defface a-t-hl-line-face
-  `((((background dark)) :box nil :inherit default :weight normal :background "#2f2c39")
-    (t (:box nil :inherit default :weight normal :background "#d2d1d7")))
-  "Face for hl-line.")
-
 (defface a-t-font-lock-auto '((t (:inherit font-lock-type-face :slant italic :weight bold)))
   "Custom face for the C++ ‘auto’ keyword.")
 
@@ -79,13 +74,13 @@
                       (face-attribute 'default :family)))
 
   (with-eval-after-load 'hl-line
-    (set-face-attribute 'hl-line nil :background (face-background 'a-t-hl-line-face)))
+    (set-face-attribute 'hl-line nil :background (face-background 'completions-highlight)))
 
   (with-eval-after-load 'csv-mode
     (set-face-attribute 'csv-separator-face nil :foreground (face-foreground 'escape-glyph)))
 
   (with-eval-after-load 'vertico
-    (set-face-attribute 'vertico-current nil :background (face-background 'a-t-hl-line-face) :weight 'normal))
+    (set-face-attribute 'vertico-current nil :background (face-background 'completions-highlight) :weight 'normal))
 
   (with-eval-after-load 'consult
     (modus-themes-with-colors
