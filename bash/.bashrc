@@ -8,14 +8,6 @@ case $- in
     *) return ;;
 esac
 
-case ":${PATH}:" in
-    *":${HOME}/.local/bin:"*) ;;
-    *) export PATH="${PATH}:${HOME}/.local/bin" ;;
-esac
-
-export EDITOR="emacsclient --alternate-editor= -c"
-export VISUAL=$EDITOR
-
 alias e='$EDITOR'
 alias ls='ls --color=auto'
 alias grep='grep --color=auto'

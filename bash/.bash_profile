@@ -2,28 +2,14 @@
 # ~/.bash_profile
 #
 
-if [ -z "$WAYLAND_DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
-    fastfetch
-    echo
+case ":${PATH}:" in
+    *":${HOME}/.local/bin:"*) ;;
+    *) export PATH="${PATH}:${HOME}/.local/bin" ;;
+esac
 
-    GREEN=$(tput setaf 2)
-    MAGENTA=$(tput setaf 5)
-    CYAN=$(tput setaf 6)
-    RESET=$(tput sgr0)
-    BOLD=$(tput bold)
+export EDITOR="emacsclient --alternate-editor= -c"
+export VISUAL=$EDITOR
 
-    echo "${RESET}Greetings, ${MAGENTA}${BOLD}$(whoami)${RESET}. Welcome to ${BOLD}${GREEN}${HOSTNAME}${RESET}.
-Would you like to start ${CYAN}Hyprland${RESET}? [Y/n] "
-
-    if [ -f "$HOME/.bashrc" ]; then
-        source "$HOME/.bashrc"
-    fi
-
-    read -r ans
-    case "$ans" in
-        "" | [Yy]) "$HOME/.local/bin/set-season-theme"
-                   exec start-hyprland;;
-        *) ;;
-    esac
+if [ -f "$HOME/.bashrc" ]; then
+    source "$HOME/.bashrc"
 fi
-
