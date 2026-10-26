@@ -387,6 +387,8 @@
           pulsar-delay 0.03)
   (push 'kill-visual-line pulsar-pulse-functions)
   (push 'magit-todos-jump-to-item pulsar-pulse-functions)
+  (push 'minibuffer-complete-and-exit pulsar-pulse-functions)
+  (push 'find-function-on-key pulsar-pulse-functions)
   :init
   (pulsar-global-mode))
 
@@ -999,7 +1001,9 @@
               (lambda (target)
                 (if (and target (minibufferp))
                     (list (car target) (cadr target))
-                  target))))
+                  target)))
+
+  (push 'embark-insert pulsar-pulse-functions))
 
 (use-package embark-consult
   :ensure t)
