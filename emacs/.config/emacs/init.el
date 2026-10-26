@@ -1019,6 +1019,7 @@
          ([remap Info-search] . consult-info)
          ;; Other custom bindings
          ("M-y" . consult-yank-pop)
+         ("C-x 4 b" . consult-buffer-other-window)
          ;; M-g bindings in ‘goto-map’
          ("M-g f" . consult-flymake)
          ("M-g r" . consult-grep-match)
