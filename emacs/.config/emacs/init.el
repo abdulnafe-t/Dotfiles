@@ -1095,6 +1095,23 @@
    :sort t
    :preview-key '("M-*" :debounce 0.4 any)))
 
+(defun a-t/completion-eager-display-advice (&rest r)
+  "Let-bind `completion-eager-display' to t while applying (car r) to (cdr r)."
+  (let ((completion-eager-display t))
+    (apply r)))
+
+(dolist (eager-command '(consult-fd consult-ripgrep consult-find consult-grep consult-locate
+                                    consult-isearch-history consult-yank-pop
+                                    consult-kmacro consult-flymake consult-outline
+                                    consult-mark consult-global-mark consult-imenu
+                                    consult-imenu-multi consult-isearch-history
+                                    consult-buffer consult-info
+                                    ;; FIXME: advising ‘bookmark-jump’ does nothing for
+                                    ;; some reason. Same for ‘Info-menu’
+                                    bookmark-completing-read embark-bindings
+                                    jinx-correct jinx-correct-all))
+  (advice-add eager-command :around #'a-t/completion-eager-display-advice))
+
 (use-package orderless
   :ensure t
   :custom
