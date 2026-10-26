@@ -960,7 +960,6 @@
   (completion-pcm-leading-wildcard t)
   (completion-auto-help 'visible)
   (completion-eager-update t)
-  (completion-eager-display t)
   (completions-format 'one-column)
   (minibuffer-visible-completions 'up-down)
   (enable-recursive-minibuffers t)
