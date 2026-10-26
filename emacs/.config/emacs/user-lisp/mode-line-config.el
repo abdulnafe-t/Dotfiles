@@ -31,8 +31,6 @@
 
 ;;; Code:
 
-;; (declare-function line-count-global-mode "line-count.el")
-
 (defvar a-t/use-icons)
 
 (defgroup a-t/mode-line nil
@@ -67,11 +65,6 @@ BACKEND is the backend to check for version control. Defaults to
       (setq vc-mode lighter-with-logo))))
 
 (advice-add 'vc-mode-line :after #'a-t/vc-mode-line-advice)
-
-(defun a-t/copy-project-directory ()
-  "Copy project directory to ‘kill-ring’."
-  (interactive)
-  (kill-new default-directory))
 
 (defun mode-line--format-center () ; TODO: rewrite this in C?
   "Center all following constructs, up to ‘mode-line-format-right-align’.
@@ -141,8 +134,6 @@ all constructs following this one are centered.")
 
   :type '(repeat (symbol :tag "Major mode"))
   :group 'a-t/mode-line)
-
-(defvar a-t/use-icons)
 
 (defcustom mode-line-align-left
   '("%e"
