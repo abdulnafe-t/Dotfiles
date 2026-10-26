@@ -911,7 +911,6 @@
   (text-mode prog-mode)
   :config
 
-
   (defun a-t/jinx-save-correction-as-abbrev (overlay word)
     "Save WORD as an expansion for the word under OVERLAY."
     (let* ((beg (overlay-start overlay))
@@ -934,7 +933,6 @@
 
 (use-package minibuffer
   :config
-
   (defun a-t/sort-history-length-alpha (completions)
     "Sort COMPLETIONS with history first, then by length, and finally alphabetically."
     (let ((hist (minibuffer--sort-preprocess-history minibuffer-completion-base)))
