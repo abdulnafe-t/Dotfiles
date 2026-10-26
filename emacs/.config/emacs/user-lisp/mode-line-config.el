@@ -64,8 +64,6 @@ BACKEND is the backend to check for version control. Defaults to
                                 vc-mode)))
       (setq vc-mode lighter-with-logo))))
 
-(advice-add 'vc-mode-line :after #'a-t/vc-mode-line-advice)
-
 (defun mode-line--format-center () ; TODO: rewrite this in C?
   "Center all following constructs, up to ‘mode-line-format-right-align’.
 
@@ -157,9 +155,9 @@ be a list whose car is one of the keywords :propertize or :eval")))
 (defcustom mode-line-align-middle
   '((:eval (when (and a-t/use-icons
                       (featurep 'nerd-icons)
+                      ;; Special case: ‘gnus’ inserts its own icon in GUI
                       (not (and (display-graphic-p)
                                 (derived-mode-p 'gnus-mode))))
-                                        ; TODO: make this into a minor mode
              (concat
               (nerd-icons-icon-for-buffer :v-adjust 0.1)
               (unless (and (project-current)
@@ -198,13 +196,32 @@ be a list whose car is one of the keywords :propertize or :eval")))
 be a list whose car is one of the keywords :propertize or :eval")))
   :group 'a-t/mode-line)
 
-(setq-default mode-line-format
-              (list
-               mode-line-align-left
-               'mode-line-format-center
-               mode-line-align-middle
-               'mode-line-format-right-align
-               mode-line-align-right))
+(defvar a-t/default-mode-line mode-line-format
+  "Holds the default `mode-line-format. Used when disabling `a-t/mode-line-setup'.")
+
+(define-minor-mode a-t/mode-line-setup
+  "Minimal mode-line in three parts."
+  :lighter nil
+  :global t
+  :group 'a-t/mode-line
+
+  (cond
+   ;; Turn off
+   ((not a-t/mode-line-setup)
+    (progn
+      (advice-remove 'vc-mode-line #'a-t/vc-mode-line-advice)
+      (setq-default mode-line-format a-t/default-mode-line)))
+   ;; Turn on
+   (t
+    (progn
+      (advice-add 'vc-mode-line :after #'a-t/vc-mode-line-advice)
+      (setq-default mode-line-format
+                    (list
+                     mode-line-align-left
+                     'mode-line-format-center
+                     mode-line-align-middle
+                     'mode-line-format-right-align
+                     mode-line-align-right))))))
 
 (provide 'mode-line-config)
 ;;; mode-line-config.el ends here

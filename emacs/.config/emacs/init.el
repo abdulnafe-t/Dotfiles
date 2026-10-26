@@ -284,6 +284,7 @@
          (a-t/apply-use-icons)))
 
 (require 'mode-line-config)
+(a-t/mode-line-setup 1)
 
 (setopt mode-line-collapse-minor-modes '(not flymake-mode)
         mode-line-collapse-minor-modes-to (if a-t/use-icons " " " ...")
