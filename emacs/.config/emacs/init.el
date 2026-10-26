@@ -989,12 +989,6 @@
   :init
   (setopt prefix-help-command #'embark-prefix-help-command)
   :config
-  ;; Hide the mode line of the Embark live/completions buffers
-  (add-to-list 'display-buffer-alist
-               '("\\`\\*Embark Collect \\(Live\\|Completions\\)\\*"
-                 nil
-                 (window-parameters (mode-line-format . none))))
-
   (advice-add 'embark-target-completion-list-candidate :filter-return
               (lambda (target)
                 (if (and target (minibufferp))
