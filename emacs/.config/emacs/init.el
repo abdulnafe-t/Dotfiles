@@ -1618,21 +1618,7 @@ calling ‘comment-dwim’ in that case."
   :bind
   ([remap dabbrev-expand] . hippie-expand)
   :config
-  (add-to-list 'hippie-expand-try-functions-list #'yas-hippie-try-expand)
-  (add-hook 'completion-at-point-functions #'a-t/hippie-capf)
-  (add-hook 'completion-at-point-functions #'a-t/file-capf)
-
-  ;; Replace ‘dabbrev-capf’ with our hippie-capf in git-commit
-  (advice-add 'git-commit-setup-capf
-              :override
-              (lambda()
-                :documentation
-                "Teach ‘complete-symbol’ about ‘a-t/hippie-capf’."
-                (add-hook 'completion-at-point-functions #'a-t/hippie-capf -90 t)))
-
-  ;; Eglot hoards the CAPF and never returns nil. Put ‘a-t/file-capf’ ahead of it.
-  (add-hook 'eglot-managed-mode-hook
-            (lambda () (add-hook 'completion-at-point-functions #'a-t/file-capf nil t))))
+  (add-to-list 'hippie-expand-try-functions-list #'yas-hippie-try-expand))
 
 ;;; Custom faces
 (load "~/.config/emacs/faces-config.el")
