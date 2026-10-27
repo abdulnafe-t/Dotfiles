@@ -140,8 +140,15 @@
   :custom
   (uniquify-buffer-name-style 'forward))
 
-(electric-pair-mode 1)
-(electric-quote-mode 1)
+;;;; ‘electric’
+(use-package electric ; Builtin
+  :init
+  (electric-pair-mode 1)
+  (electric-quote-mode 1)
+  :custom
+  (electric-quote-comment t)
+  (electric-quote-string t))
+
 (delete-selection-mode 1)
 (setq-default blink-matching-paren-highlight-offscreen t
               show-paren-context-when-offscreen t)
