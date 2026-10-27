@@ -47,7 +47,6 @@
         auto-save-no-message t
 
         ;; Completions
-        read-file-name-completion-ignore-case t
         tab-always-indent 'complete
         read-buffer-completion-ignore-case t
 
@@ -963,7 +962,7 @@
   (completion-show-inline-help t)
   (completions-group t)
   (completions-sort 'a-t/sort-history-length-alpha)
-  (completion-pcm-leading-wildcard t)
+  ;; (completion-pcm-leading-wildcard t)
   (completion-auto-help 'visible)
   (completion-eager-update t)
   (completion-eager-display 'auto)
@@ -1106,15 +1105,14 @@
   :ensure t
   :custom
   (completion-styles '(orderless partial-completion initials basic))
-  (completion-category-defaults nil)
+  ;; (completion-category-defaults nil)
   (completion-category-overrides
    '(
      ;; ‘describe-function’ etc.
      (symbol-help (eager-display . nil))
 
      (bookmark (eager-display . t))
-     (file . ((eager-display . t)
-              (styles . (partial-completion basic))))
+     (file  (eager-display . t))
      (buffer (eager-display . t))
      (info-menu (eager-display . t))
      (theme (eager-display . t))
