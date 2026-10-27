@@ -386,7 +386,6 @@
           pulsar-tty-color season-dim
           pulsar-delay 0.03)
   (push 'kill-visual-line pulsar-pulse-functions)
-  (push 'magit-todos-jump-to-item pulsar-pulse-functions)
   (push 'minibuffer-complete-and-exit pulsar-pulse-functions)
   (push 'find-function-on-key pulsar-pulse-functions)
   :init
@@ -1451,22 +1450,6 @@
   :ensure t
   :after magit)
 
-(use-package magit-todos
-  :ensure t
-  :after magit
-  :init
-  (magit-todos-mode 1)
-  :custom
-  (magit-todos-rg-extra-args '("--hidden"))
-  (magit-todos-auto-group-items 'always)
-  (magit-todos-group-by '(magit-todos-item-keyword))
-  (magit-todos-branch-list nil)
-  (magit-todos-ignored-keywords '("DONE"))
-  (magit-todos-max-items 1)
-  :config
-  (add-to-list 'magit-todos-exclude-globs "opencode/")
-  (add-to-list 'magit-todos-exclude-globs "dunst/"))
-
 ;;;; Extensions: ‘expand-region’
 (use-package expand-region
   :ensure t
@@ -1527,11 +1510,6 @@
   :config
   (add-to-list 'auto-read-only-file-regexps
                (rx (literal (expand-file-name find-function-C-source-directory)))))
-
-;;;; Extensions: ‘kitty-graphics’ (Under package-vc)
-(use-package kitty-graphics
-  :init
-  (kitty-graphics-setup))
 
 ;;;; Extensions: ‘beginend’
 (use-package beginend
