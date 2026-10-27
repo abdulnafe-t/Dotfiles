@@ -953,12 +953,13 @@
                    (minibuffer--sort-by-length-alpha rest)))))))
   :custom
   (read-file-name-completion-ignore-case t)
-  (completion-show-inline-help nil)
+  (completion-show-inline-help t)
   (completions-group t)
   (completions-sort 'a-t/sort-history-length-alpha)
   (completion-pcm-leading-wildcard t)
   (completion-auto-help 'visible)
   (completion-eager-update t)
+  (completion-eager-display 'auto)
   (completions-format 'one-column)
   (minibuffer-visible-completions 'up-down)
   (enable-recursive-minibuffers t)
@@ -1094,29 +1095,34 @@
    :sort t
    :preview-key '("M-*" :debounce 0.4 any)))
 
-(defun a-t/completion-eager-display-advice (&rest r)
-  "Let-bind `completion-eager-display' to t while applying (car r) to (cdr r)."
-  (let ((completion-eager-display t))
-    (apply r)))
-
-(dolist (eager-command '(consult-fd consult-ripgrep consult-find consult-grep consult-locate
-                                    consult-isearch-history consult-yank-pop
-                                    consult-kmacro consult-flymake consult-outline
-                                    consult-mark consult-global-mark consult-imenu
-                                    consult-imenu-multi consult-isearch-history
-                                    consult-buffer consult-info
-                                    ;; FIXME: advising ‘bookmark-jump’ does nothing for
-                                    ;; some reason. Same for ‘Info-menu’
-                                    bookmark-completing-read embark-bindings
-                                    jinx-correct jinx-correct-all))
-  (advice-add eager-command :around #'a-t/completion-eager-display-advice))
-
 (use-package orderless
   :ensure t
   :custom
   (completion-styles '(orderless partial-completion initials basic))
   (completion-category-defaults nil)
-  (completion-category-overrides  '((file (styles partial-completion)))))
+  (completion-category-overrides
+   '(
+     ;; ‘describe-function’ etc.
+     (symbol-help (eager-display . nil))
+
+     (bookmark (eager-display . t))
+     (file . ((eager-display . t)
+              (styles . (partial-completion basic))))
+     (buffer (eager-display . t))
+     (info-menu (eager-display . t))
+     (theme (eager-display . t))
+     (kill-ring (eager-display . t))
+
+     ;; Consult, embark, etc
+     (consult-flymake-error (eager-display . t))
+     (consult-grep (eager-display . t))
+
+     ;; ‘consult-buffer’
+     (multi-category (eager-display . t))
+     ;; ‘consult-line’, ‘consult-mark’ etc
+     (consult-location (eager-display . t))
+     ;; ‘embark-bindings’
+     (embark-keybinding (eager-display . t)))))
 
 ;;;; ‘completion-preview’
 (use-package completion-preview ; Builtin
