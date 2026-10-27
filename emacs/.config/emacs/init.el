@@ -46,10 +46,6 @@
         use-short-answers t
         auto-save-no-message t
 
-        ;; Completions
-        tab-always-indent 'complete
-        read-buffer-completion-ignore-case t
-
         ;; ‘query-replace’
         query-replace-show-preview 'both
 
@@ -756,6 +752,7 @@
   (dimmer-configure-gnus)
   (dimmer-configure-hydra)
   (dimmer-configure-magit)
+  (add-to-list 'dimmer-buffer-exclusion-regexps "\\*Completions\\*")
   :custom
   (dimmer-adjustment-mode :foreground)
   (dimmer-fraction 0.35))
@@ -936,33 +933,55 @@
 
 ;;;; Extensions: ‘VEMCO’ Stack
 
+(defun a-t/hide-completions-cursor ()
+  "Set ‘cursor-type’ to nil locally.
+
+Meant to be added to ‘completion-list-mode-hook’."
+  (setq-local cursor-type nil))
+
+(defun a-t/sort-history-length-alpha (completions)
+  "Sort COMPLETIONS with history first, then by length, and finally alphabetically."
+  (let ((hist (minibuffer--sort-preprocess-history minibuffer-completion-base)))
+    (if (eq minibuffer-history-variable
+            (default-value minibuffer-history-variable))
+        (minibuffer--sort-by-length-alpha completions)
+      (let ((ht (make-hash-table :test #'equal :size (length hist)))
+            (index 0))
+        (dolist (c hist)
+          (unless (gethash c ht)
+            (puthash c index ht)
+            (incf index)))
+        (let ((h nil) (rest nil))
+          (dolist (c completions)
+            (if-let* ((idx (gethash c ht)))
+                (push (cons idx c) h)
+              (push c rest)))
+          (nconc (mapcar #'cdr (sort h #'car-less-than-car))
+                 (minibuffer--sort-by-length-alpha rest)))))))
+
 (use-package minibuffer
+  :bind
+  (:map minibuffer-local-completion-map
+        ([remap minibuffer-complete-word] . self-insert-command)) ; SPC
+  :hook
+  (minibuffer-setup . cursor-intangible-mode)
+  (completion-list-mode . a-t/hide-completions-cursor)
+
   :config
-  (defun a-t/sort-history-length-alpha (completions)
-    "Sort COMPLETIONS with history first, then by length, and finally alphabetically."
-    (let ((hist (minibuffer--sort-preprocess-history minibuffer-completion-base)))
-      (if (eq minibuffer-history-variable
-              (default-value minibuffer-history-variable))
-          (minibuffer--sort-by-length-alpha completions)
-        (let ((ht (make-hash-table :test #'equal :size (length hist)))
-              (index 0))
-          (dolist (c hist)
-            (unless (gethash c ht)
-              (puthash c index ht)
-              (incf index)))
-          (let ((h nil) (rest nil))
-            (dolist (c completions)
-              (if-let* ((idx (gethash c ht)))
-                  (push (cons idx c) h)
-                (push c rest)))
-            (nconc (mapcar #'cdr (sort h #'car-less-than-car))
-                   (minibuffer--sort-by-length-alpha rest)))))))
+  (minibuffer-depth-indicate-mode 1)
+  (minibuffer-electric-default-mode 1)
+  (add-to-list 'display-buffer-alist
+               '("\\*Completions\\*"
+                 (display-buffer-below-selected)
+                 (window-height . 12)))
   :custom
   (read-file-name-completion-ignore-case t)
+  (read-buffer-completion-ignore-case t)
+  (tab-always-indent 'complete)
+  (tab-first-completion 'eol)
   (completion-show-inline-help t)
   (completions-group t)
   (completions-sort 'a-t/sort-history-length-alpha)
-  ;; (completion-pcm-leading-wildcard t)
   (completion-auto-help 'visible)
   (completion-eager-update t)
   (completion-eager-display 'auto)
@@ -972,18 +991,9 @@
   (completion-show-help nil)
   (read-minibuffer-restore-windows nil)
   (read-extended-command-predicate #'command-completion-default-include-p)
-  (minibuffer-prompt-properties '(read-only t intangible t cursor-intangible t face minibuffer-prompt))
-  :hook
-  (minibuffer-setup . cursor-intangible-mode)
-  (completion-list-mode . a-t/disable-visual-line-mode)
-  (completion-list-mode . first-completion)
-  :config
-  (minibuffer-depth-indicate-mode 1)
-  (minibuffer-electric-default-mode 1)
-  (add-to-list 'display-buffer-alist
-               '("\\*Completions\\*"
-                 (display-buffer-below-selected)
-                 (window-height . 12))))
+  (minibuffer-prompt-properties '(read-only t
+                                            intangible t
+                                            cursor-intangible t face minibuffer-prompt)))
 
 (use-package embark
   :ensure t
