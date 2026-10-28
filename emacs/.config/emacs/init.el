@@ -1518,7 +1518,8 @@ Meant to be added to ‘completion-list-mode-hook’."
   :hook
   ((TeX-mode . auto-capitalize-tex-mode)
    (org-mode . auto-capitalize-org-mode)
-   (sgml-mode . auto-capitalize-sgml-mode))
+   (sgml-mode . auto-capitalize-sgml-mode)
+   (nxml-mode . auto-capitalize-xml-mode))
   :config
   (auto-capitalize-add-fixed-case-words '("FIXME" "TODO" "TeX" "LaTeX")))
 
