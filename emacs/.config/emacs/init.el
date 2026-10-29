@@ -1449,8 +1449,8 @@ Meant to be added to ‘completion-list-mode-hook’."
   (keymap-global-set "C-c w" #'a-t/er-mark-word-and-mc-hydra)
   (keymap-global-set "C-c l" #'hydra-mc-edit/body)
 
-  (defhydra hydra-buffers-and-windows (global-map "C-x")
-    "Manage windows and buffers."
+  (defhydra hydra-layout (global-map "C-x")
+    "Manage frame, window, and buffer layout"
     ("<left>" windmove-left "Move to left window" :column "Movement")
     ("<right>" windmove-right "Move to right window" :column "Movement")
     ("<up>" windmove-up "Move to window above" :column "Movement")
@@ -1459,30 +1459,35 @@ Meant to be added to ‘completion-list-mode-hook’."
     ("X" split-frame "Split frame" :column "Frames" :color blue)
     ("M" merge-frames "Merge frames" :column "Frames")
 
+    ("k" kill-current-buffer "Kill current buffer" :column "Buffers")
+    ("C-f" find-file "Find file" :color blue :column "Buffers")
+    ("C-s" save-buffer "Save" :color blue :column "Buffers")
+    ("b" consult-buffer "Switch to buffer" :color blue :column "Buffers")
+    ("d" dired "Dired" :color blue :column "Buffers")
+    ("C-d" dired "Dired" :color blue :column "Buffers")
+
     ("w" hydra-flip-windows/body "Flip windows" :column "Windows" :color blue)
-    ("k" kill-current-buffer "Kill current buffer" :column "Buffer")
-    ("C-f" find-file "Find file" :color blue :column "Buffer")
-    ("C-s" save-buffer "Save" :color blue :column "Buffer")
-    ("b" consult-buffer "Switch to buffer" :color blue :column "Buffer")
-    ("d" dired "Dired" :color blue :column "Buffer")
-    ("C-d" dired "Dired" :color blue :column "Buffer")
     ("0" delete-window "Delete current window" :color blue :column "Windows")
     ("1" delete-other-windows "Delete other windows" :color blue :column "Windows")
     ("2" split-window-below "Split window below" :column "Windows")
     ("3" split-window-right "Split window to the right" :column "Windows")
+
     ("q" nil "Quit" :column "Quit")
     ("RET" nil "Quit" :column "Quit"))
 
   (defhydra hydra-flip-windows()
-    "Flip windows horizontally/vertically."
+    "Flip window layout"
     ("<left>" window-layout-flip-leftright "Flip windows horizontally" :column "Horizontal")
     ("<right>" window-layout-flip-leftright "Flip windows horizontally" :column "Horizontal")
+
     ("<up>" window-layout-flip-topdown "Flip windows vertically" :column "Vertical")
     ("<down>" window-layout-flip-topdown "Flip windows vertically" :column "Vertical")
+
     ("t" window-layout-transpose "Transpose windows" :column "Other")
     ("c" window-layout-rotate-clockwise "Rotate windows clockwise" :column "Other")
     ("a" window-layout-rotate-anticlockwise "Rotate windows anticlockwise" :column "Other")
-    ("b" hydra-buffers-and-windows/body "Back" :column "Back" :color blue)
+
+    ("b" hydra-layout/body "Back" :column "Back" :color blue)
     ("q" nil "Quit" :column "Quit")
     ("RET" nil "Quit" :column "Quit"))
 
