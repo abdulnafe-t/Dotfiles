@@ -1455,6 +1455,10 @@ Meant to be added to ‘completion-list-mode-hook’."
     ("<right>" windmove-right "Move to right window" :column "Movement")
     ("<up>" windmove-up "Move to window above" :column "Movement")
     ("<down>" windmove-down "Move to window below" :column "Movement")
+
+    ("X" split-frame "Split frame" :column "Frames" :color blue)
+    ("M" merge-frames "Merge frames" :column "Frames")
+
     ("w" hydra-flip-windows/body "Flip windows" :column "Windows" :color blue)
     ("k" kill-current-buffer "Kill current buffer" :column "Buffer")
     ("C-f" find-file "Find file" :color blue :column "Buffer")
