@@ -53,11 +53,6 @@
         set-mark-command-repeat-pop t
         exchange-point-and-mark-highlight-region nil
 
-        ;; Help
-        help-window-select t
-        help-window-keep-selected t
-        help-enable-completion-autoload nil
-
         ;; Mouse
         dnd-indicate-insertion-point t
         mouse-drag-and-drop-region 'control
@@ -88,13 +83,20 @@
 (put 'scroll-right 'disabled nil)
 (put 'dired-find-alternate-file 'disabled nil)
 
-;; Enable mouse navigation between visited help-mode topics
-(with-eval-after-load 'help-mode
-  (keymap-set help-mode-map "<mouse-9>" #'help-go-forward)
-  (keymap-set help-mode-map "<mouse-8>" #'help-go-back))
 
-;; Bind "C-h M-k" to ‘find-function-on-key’, which is like "C-h k <key> s"
-(keymap-set help-map "C-k" #'find-function-on-key)
+(use-package help
+  :bind
+  ( ;; Enable mouse navigation between visited help-mode topics
+   (:map help-mode-map
+        ("<mouse-9>" . help-go-forward)
+        ("<mouse-8>" . help-go-back))
+   ;; Bind "C-h C-k" to ‘find-function-on-key’, which is like "C-h k <key> s"
+   (:map help-map
+         ("C-k" . find-function-on-key)))
+  :custom
+  (help-window-select t)
+  (help-window-keep-selected t)
+  (help-enable-completion-autoload nil))
 
 (use-package savehist
   :init
