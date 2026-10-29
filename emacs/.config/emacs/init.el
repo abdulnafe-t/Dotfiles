@@ -432,19 +432,18 @@
   "Disable ‘visual-line-mode’ and associated modes."
   (unless (derived-mode-p 'hexl-mode)
     (let ((inhibit-message t))
-      (visual-line-mode -1)
-      (toggle-truncate-lines 1)
-      (setq-local cursor-type nil
+      (visual-line-mode (not hl-line-mode))
+      (toggle-truncate-lines hl-line-mode)
+      (setq-local cursor-type (if hl-line-mode nil 'box)
                   column-number-mode (not hl-line-mode)
-                  line-move-visual nil))))
+                  line-move-visual (not hl-line-mode)))))
 
 (add-hook 'hl-line-mode-hook #'a-t/disable-visual-line-mode)
 
 (advice-add #'grep-change-to-grep-edit-mode
             :after (lambda()
                      (when hl-line-mode
-                       (hl-line-mode -1)
-                       (setq-local cursor-type 'box))))
+                       (hl-line-mode -1))))
 
 (advice-add #'grep-edit-save-changes
             :after (lambda ()
@@ -453,8 +452,7 @@
 (advice-add #'occur-edit-mode
             :after (lambda()
                      (when hl-line-mode
-                       (hl-line-mode -1)
-                       (setq-local cursor-type 'box))))
+                       (hl-line-mode -1))))
 
 (advice-add #'occur-cease-edit
             :after (lambda ()
@@ -842,8 +840,7 @@
   (advice-add #'wdired-change-to-wdired-mode
               :after (lambda()
                        (when hl-line-mode
-                         (hl-line-mode -1)
-                         (setq-local cursor-type 'box))))
+                         (hl-line-mode -1))))
 
   (advice-add #'wdired-change-to-dired-mode
               :after (lambda ()
