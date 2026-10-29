@@ -1359,6 +1359,8 @@ Meant to be added to ‘completion-list-mode-hook’."
     ("n" mc/mark-next-like-this "next")
     ("p" mc/mark-previous-like-this "prev")
     ("s" hydra-mc-symbols/body "symbols" :color blue)
+    ("w" hydra-mc-words/body "symbols" :color blue)
+
     ("S" hydra-mc-skip/body "skip" :color blue)
     ("U" hydra-mc-unmark/body "unmark" :color blue)
     ("o" hydra-mc-operate/body "operate" :color blue)
@@ -1369,13 +1371,30 @@ Meant to be added to ‘completion-list-mode-hook’."
     ("n" mc/mark-next-symbol-like-this "next")
     ("p" mc/mark-previous-symbol-like-this "prev")
     ("a" hydra-mc-symbols-all/body "all symbols" :color blue)
+    ("S" hydra-mc-skip/body "skip" :color blue)
     ("q" hydra-mc/body "exit" :color blue))
 
   (defhydra hydra-mc-symbols-all ()
     "MC (all symbols)"
     ("l" mc/mark-all-symbols-like-this "like this")
     ("f" mc/mark-all-symbols-like-this-in-defun "in defun")
-    ("q" hydra-mc-symbols/body "exit" :color blue))
+    ("b" hydra-mc-symbols/body "exit" :color blue)
+    ("q" hydra-mc/body "exit" :color blue))
+
+  (defhydra hydra-mc-words ()
+    "MC (words)"
+    ("n" mc/mark-next-word-like-this "next")
+    ("p" mc/mark-previous-word-like-this "prev")
+    ("a" hydra-mc-words-all/body "all words" :color blue)
+    ("S" hydra-mc-skip/body "skip" :color blue)
+    ("q" hydra-mc/body "exit" :color blue))
+
+  (defhydra hydra-mc-symbols-all ()
+    "MC (all words)"
+    ("l" mc/mark-all-words-like-this "like this")
+    ("f" mc/mark-all-words-like-this-in-defun "in defun")
+    ("b" hydra-mc-words/body "exit" :color blue)
+    ("q" hydra-mc/body "exit" :color blue))
 
   (defhydra hydra-mc-skip ()
     "MC (skip)"
@@ -1417,9 +1436,17 @@ Meant to be added to ‘completion-list-mode-hook’."
       (er/mark-symbol))
     (hydra-mc-symbols/body))
 
+  (defun a-t/er-mark-word-and-mc-hydra ()
+    "Mark word, then activate the ER word/MC hydra."
+    (interactive)
+    (unless (region-active-p)
+      (er/mark-word))
+    (hydra-mc-words/body))
+
   ;; Key Bindings
   (keymap-global-set "C-c m" #'a-t/er-expand-and-mc-hydra)
   (keymap-global-set "C-c s" #'a-t/er-mark-symbol-and-mc-hydra)
+  (keymap-global-set "C-c w" #'a-t/er-mark-word-and-mc-hydra)
   (keymap-global-set "C-c l" #'hydra-mc-edit/body)
 
   (defhydra hydra-buffers-and-windows (global-map "C-x")
