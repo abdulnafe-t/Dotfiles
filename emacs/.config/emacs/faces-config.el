@@ -118,6 +118,10 @@
   (with-eval-after-load 'olivetti
     (set-face-attribute 'olivetti-fringe nil :background "gray50"))
 
+  (with-eval-after-load 'apropos
+    (modus-themes-with-colors
+      (set-face-attribute 'apropos-keybinding nil :foreground keybind :underline nil :inherit '(bold modus-themes-fixed-pitch))))
+
   (with-eval-after-load 'flymake
     (set-face-attribute 'flymake-note    nil :underline '(:style wave :color "#0faa26"))
     (set-face-attribute 'flymake-warning nil :underline '(:style wave :color "#bf9032")))

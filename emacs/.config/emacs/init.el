@@ -83,6 +83,12 @@
 (put 'scroll-right 'disabled nil)
 (put 'dired-find-alternate-file 'disabled nil)
 
+(use-package apropos
+  :custom
+  (apropos-sort-by-scores t)
+  :config
+  (advice-add 'apropos-print :after #'(lambda (&rest _args)
+                                        (setq-local truncate-lines nil))))
 
 (use-package help
   :bind
@@ -419,7 +425,8 @@
    gnus-browse-mode
    gnus-summary-mode
    gnus-group-mode
-   tabulated-list-mode))
+   tabulated-list-mode
+   apropos-mode))
 
 (defun a-t/disable-visual-line-mode ()
   "Disable ‘visual-line-mode’ and associated modes."
