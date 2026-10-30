@@ -171,14 +171,9 @@
 (global-auto-revert-mode 1)
 (global-so-long-mode 1)
 
-;; From https://stackoverflow.com/questions/3631220/fix-to-get-smooth-scrolling-in-emacs
 (setopt scroll-margin 1
-        scroll-step 1
-        scroll-conservatively 101
+        scroll-conservatively 10
         scroll-preserve-screen-position 1
-        mouse-wheel-scroll-amount '(1 ((shift) . 1)
-                                      ((meta)) ((control meta) . global-text-scale)
-                                      ((control) . text-scale))
         mouse-wheel-progressive-speed nil)
 
 ;; From https://karthinks.com/software/even-more-batteries-included-with-emacs/
@@ -945,6 +940,12 @@
 Meant to be added to ‘completion-list-mode-hook’."
   (setq-local cursor-type nil))
 
+(defun a-t/prevent-cursor-recentering ()
+  "Set ‘scroll-conservatively’ to 101 buffer-locally.
+
+Meant to be added to ‘completion-list-mode-hook’."
+  (setq-local scroll-conservatively 101))
+
 (defun a-t/sort-history-length-alpha (completions)
   "Sort COMPLETIONS with history first, then by length, and finally alphabetically."
   (let ((hist (minibuffer--sort-preprocess-history minibuffer-completion-base)))
@@ -972,6 +973,7 @@ Meant to be added to ‘completion-list-mode-hook’."
   :hook
   (minibuffer-setup . cursor-intangible-mode)
   (completion-list-mode . a-t/hide-completions-cursor)
+  (completion-list-mode . a-t/prevent-cursor-recentering)
 
   :config
   (minibuffer-depth-indicate-mode 1)
