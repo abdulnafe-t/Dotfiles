@@ -383,18 +383,19 @@
 ;;;; Style: ‘pulsar’
 (use-package pulsar
   :ensure t
+  :init
+  (pulsar-global-mode)
+  :custom
+  (pulsar-face 'mode-line-active)
+  (pulsar-region-face 'mode-line-active)
+  (pulsar-region-change-face 'mode-line-active)
+  (pulsar-highlight-face 'mode-line-active)
+  (pulsar-tty-color season-dim)
+  (pulsar-delay 0.03)
   :config
-  (setopt pulsar-face 'mode-line-active
-          pulsar-region-face 'mode-line-active
-          pulsar-region-change-face 'mode-line-active
-          pulsar-highlight-face 'mode-line-active
-          pulsar-tty-color season-dim
-          pulsar-delay 0.03)
   (push 'kill-visual-line pulsar-pulse-functions)
   (push 'minibuffer-complete-and-exit pulsar-pulse-functions)
-  (push 'find-function-on-key pulsar-pulse-functions)
-  :init
-  (pulsar-global-mode))
+  (push 'find-function-on-key pulsar-pulse-functions))
 
 ;;;; Style: ‘shr’
 (use-package shr ; Builtin
