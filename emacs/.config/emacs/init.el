@@ -1122,30 +1122,7 @@ Meant to be added to ‘completion-list-mode-hook’."
 (use-package orderless
   :ensure t
   :custom
-  (completion-styles '(orderless partial-completion initials basic))
-  ;; (completion-category-defaults nil)
-  (completion-category-overrides
-   '(
-     ;; ‘describe-function’ etc.
-     (symbol-help (eager-display . nil))
-
-     (bookmark (eager-display . t))
-     (file  (eager-display . t))
-     (buffer (eager-display . t))
-     (info-menu (eager-display . t))
-     (theme (eager-display . t))
-     (kill-ring (eager-display . t))
-
-     ;; Consult, embark, etc
-     (consult-flymake-error (eager-display . t))
-     (consult-grep (eager-display . t))
-
-     ;; ‘consult-buffer’
-     (multi-category (eager-display . t))
-     ;; ‘consult-line’, ‘consult-mark’ etc
-     (consult-location (eager-display . t))
-     ;; ‘embark-bindings’
-     (embark-keybinding (eager-display . t)))))
+  (completion-styles '(orderless partial-completion initials basic)))
 
 ;;;; ‘completion-preview’
 (use-package completion-preview ; Builtin
