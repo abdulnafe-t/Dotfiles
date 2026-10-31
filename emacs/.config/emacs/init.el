@@ -1100,8 +1100,7 @@ Meant to be added to ‘completion-list-mode-hook’."
                       :require-match mustmatch
                       :predicate pred
                       :sort t
-                      :preview-key '("M-*"
-                                     :debounce 0.4 any)))))
+                      :preview-key "M-*"))))
 
   (setopt read-file-name-function #'consult-find-file-with-preview)
 
@@ -1118,7 +1117,7 @@ Meant to be added to ‘completion-list-mode-hook’."
    a-t/consult-fd-home consult-fd consult-find consult-locate
    :state (consult--file-preview)
    :sort t
-   :preview-key '("M-*" :debounce 0.4 any)))
+   :preview-key "M-*"))
 
 (use-package orderless
   :ensure t
