@@ -896,8 +896,6 @@
 
   (advice-add 'jinx--correct-replace :before #'a-t/jinx-save-correction-as-abbrev))
 
-(use-package wiki-abbrev) ; From package-vc. Used to get abbrevs for common misspellings
-
 ;;;; Extensions: ‘multiple-cursors’
 (use-package multiple-cursors
   ;; There are MC keybindings in the hydras ‘hydra-mc/*’
