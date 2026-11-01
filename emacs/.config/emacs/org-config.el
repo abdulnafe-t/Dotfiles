@@ -62,14 +62,3 @@
   (org-contacts-files (list (expand-file-name "contacts.org.gpg" org-contacts-directory)))
   :hook
   (message-mode . org-contacts-email-setup-completion-at-point))
-
-(use-package olivetti
-  :ensure t
-  :hook
-  (olivetti-mode-on . (lambda ()
-                        (setq-local cursor-type 'bar)))
-
-  (olivetti-mode-off . (lambda ()
-                         (setq-local cursor-type t))))
-
-
