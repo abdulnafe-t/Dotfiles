@@ -891,7 +891,8 @@
            (end (overlay-end overlay))
            (old-word (downcase (buffer-substring-no-properties beg end))))
       (define-abbrev global-abbrev-table old-word word)
-      (write-abbrev-file)))
+      (write-abbrev-file)
+      (message "Saved %s as an abbreviation for %s" old-word word)))
 
   (advice-add 'jinx--correct-replace :before #'a-t/jinx-save-correction-as-abbrev))
 
