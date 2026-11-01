@@ -478,7 +478,7 @@
   :init
   (auto-insert-mode)
   :custom
-  (auto-insert-query nil)
+  (auto-insert-query t)
   (auto-insert t)
   :config
   (define-auto-insert
