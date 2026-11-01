@@ -199,6 +199,7 @@ be a list whose car is one of the keywords :propertize or :eval")))
 (defvar a-t/default-mode-line mode-line-format
   "Holds the default `mode-line-format. Used when disabling `a-t/mode-line-setup'.")
 
+;;;###autoload
 (define-minor-mode a-t/mode-line-setup
   "Minimal mode-line in three parts."
   :lighter nil
