@@ -47,7 +47,7 @@
         auto-save-no-message t
 
         ;; ‘query-replace’
-        query-replace-show-preview 'both
+        ;; query-replace-show-preview 'both
 
         ;; Mark
         set-mark-command-repeat-pop t
