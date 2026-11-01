@@ -1,87 +1,221 @@
 ;;; -*- lexical-binding: t -*-
 
-;;; Emacs source code
-(setq find-function-C-source-directory "~/Etc/Programs/emacs-c-code")
-
-;;;; Extensions: ‘no-littering’
+;;; Extensions: ‘no-littering’
 (use-package no-littering
-  :ensure t)
-
-(defun a-t/get-file-path ()
-  "Display the path to the current file, and copy it to the kill-ring."
-  (interactive)
-  (let* ((file-path (buffer-file-name)))
-    (kill-new file-path)
-    (message "%s" file-path)))
-
-(keymap-global-set "C-c f" #'a-t/get-file-path)
+  :ensure t
+  :demand t)
 
 ;;; General Emacs settings
-(setopt inhibit-splash-screen t
-        initial-scratch-message nil
-        visible-bell nil
+(use-package emacs
+  :ensure nil
+  :init
 
-        ;; Mode line
-        mode-line-percent-position nil
-        project-mode-line t
-        mode-line-position-column-line-format '("%6l:%2C")
+  (menu-bar-mode -1)
+  (tool-bar-mode -1)
+  (scroll-bar-mode -1)
 
-        ;; Files
-        find-file-visit-truename t
-        delete-by-moving-to-trash t
+  (column-number-mode 1)
 
-        ;; Clipboard/kill-ring
-        save-interprogram-paste-before-kill t
-        kill-do-not-save-duplicates t
+  (global-visual-line-mode 1)
+  (global-word-wrap-whitespace-mode 1)
 
-        ;; ‘view-mode’
-        view-read-only t
-        view-inhibit-help-message t
-        kill-read-only-ok t
-        quit-window-kill-buffer t
+  (context-menu-mode 1)
 
-        ;; Verbosity
-        confirm-kill-processes nil
-        shell-command-prompt-show-cwd t
-        use-short-answers t
-        auto-save-no-message t
+  (recentf-mode 1)
 
-        ;; ‘query-replace’
-        ;; query-replace-show-preview 'both
+  (delete-selection-mode 1)
 
-        ;; Mark
-        set-mark-command-repeat-pop t
-        exchange-point-and-mark-highlight-region nil
+  (global-auto-revert-mode 1)
+  (global-so-long-mode 1)
 
-        ;; Mouse
-        dnd-indicate-insertion-point t
-        mouse-drag-and-drop-region 'control
-        mouse-drag-and-drop-region-cut-when-buffers-differ t
-        mouse-autoselect-window t
-        focus-follows-mouse t
+  (package-autosuggest-mode 1)
 
-        ;; Resizing
-        frame-inhibit-implied-resize t
-        frame-resize-pixelwise t
-        window-resize-pixelwise t
+  (window-divider-mode 1)
 
-        ;; Misc.
-        bookmark-save-flag 0
-        require-final-newline t)
+  :bind
+  (("C-c d" . duplicate-dwim)
+   ("C-c p" . delete-pair))
 
-(keymap-global-set "C-c d" #'duplicate-dwim)
-(setopt duplicate-line-final-position -1)
+  :custom
 
-(keymap-global-set "C-c p" #'delete-pair)
-(setopt delete-pair-blink-delay 0
-        delete-pair-push-mark t)
+  ;; Emacs source code
+  (find-function-C-source-directory "~/Etc/Programs/emacs-c-code")
 
-;;;; Enable certain "advanced" functions
-(put 'downcase-region 'disabled nil)
-(put 'upcase-region 'disabled nil)
-(put 'scroll-left 'disabled nil)
-(put 'scroll-right 'disabled nil)
-(put 'dired-find-alternate-file 'disabled nil)
+  (inhibit-splash-screen t)
+  (initial-scratch-message nil)
+  (visible-bell nil)
+
+  ;; Mode line
+  (mode-line-percent-position nil)
+  (project-mode-line t)
+  (mode-line-position-column-line-format '("%6l:%2C"))
+
+  ;; Files
+  (find-file-visit-truename t)
+  (delete-by-moving-to-trash t)
+  (bookmark-save-flag 0)
+
+  ;; Clipboard/kill-ring
+  (save-interprogram-paste-before-kill t)
+  (kill-do-not-save-duplicates t)
+
+  ;; General editing settings
+  (fill-column 90)
+  (emacs-lisp-docstring-fill-column nil)
+  (sentence-end-double-space nil)
+  (require-final-newline t)
+  (duplicate-line-final-position -1)
+  (delete-pair-blink-delay 0)
+  (delete-pair-push-mark t)
+
+  ;; ‘view-mode’
+  (view-read-only t)
+  (view-inhibit-help-message t)
+  (kill-read-only-ok t)
+  (quit-window-kill-buffer t)
+
+  ;; Verbosity
+  (confirm-kill-processes nil)
+  (shell-command-prompt-show-cwd t)
+  (use-short-answers t)
+  (auto-save-no-message t)
+
+  ;; ‘query-replace’
+  ;; (query-replace-show-preview 'both)
+
+  ;; Mark
+  (set-mark-command-repeat-pop t)
+  (exchange-point-and-mark-highlight-region nil)
+
+  ;; Mouse
+  (dnd-indicate-insertion-point t)
+  (mouse-drag-and-drop-region 'control)
+  (mouse-drag-and-drop-region-cut-when-buffers-differ t)
+  (mouse-autoselect-window t)
+  (focus-follows-mouse t)
+
+  ;; Resizing
+  (frame-inhibit-implied-resize t)
+  (frame-resize-pixelwise t)
+  (window-resize-pixelwise t)
+
+  ;; Scrolling
+  (scroll-margin 1)
+  (scroll-conservatively 10)
+  (scroll-preserve-screen-position 1)
+  (mouse-wheel-progressive-speed nil)
+
+  ;; Display a counter in I-search, showing total number of matches, as well as the
+  ;; current position in them. Taken from Protesilaos Stavrou.
+  (isearch-lazy-count t)
+  (lazy-count-prefix-format "(%s/%s) ")
+  (lazy-count-suffix-format nil)
+  (search-whitespace-regexp ".*?")
+
+  ;; Security
+  (trusted-content '("~/Projects/" "~/Documents/"))
+  (auth-sources '("secrets:App Passwords" "~/.authinfo.gpg"))
+  ;; Make local sudo always prompt for a password, as opposed to looking it up in
+  ;; ‘auth-sources’. From
+  ;; https://emacs.stackexchange.com/questions/64062/how-to-avoid-using-auth-sources-when-editing-with-sudo
+
+  (tramp-completion-use-auth-sources nil)
+  (enable-local-variables :safe)
+
+  ;; Fontification
+  (elisp-fontify-semantically t)
+  (elisp-add-help-echo nil)
+  (font-lock-maximum-decoration 3)
+  (treesit-font-lock-level 3)
+
+  ;; Misc.
+  (auto-save-visited-predicate #'(lambda()
+                                   (not (string-match "\\.gpg" buffer-file-name))))
+  (uniquify-buffer-name-style 'forward)
+  (blink-matching-paren-highlight-offscreen t)
+  (show-paren-context-when-offscreen t)
+  (compilation-scroll-output t)
+  (window-divider-default-right-width 3)
+  (fringe-indicator-alist
+   (assq-delete-all 'truncation
+                    (assq-delete-all 'continuation
+                                     fringe-indicator-alist)))
+
+  :config
+
+  (defun a-t/get-file-path ()
+    "Display the path to the current file, and copy it to the kill-ring."
+    (interactive)
+    (let* ((file-path (buffer-file-name)))
+      (kill-new file-path)
+      (message "%s" file-path)))
+
+  (keymap-global-set "C-c f" #'a-t/get-file-path)
+
+  ;; Replace tabs with spaces
+  (defun a-t/disable-tabs ()
+    "Use spaces and not tabs for indentation, unless in ‘makefile-mode’"
+    (unless (derived-mode-p 'makefile-mode)
+      (indent-tabs-mode -1)))
+
+  (add-hook 'prog-mode-hook #'a-t/disable-tabs)
+
+  ;; Enable certain "advanced" functions
+  (put 'downcase-region 'disabled nil)
+  (put 'upcase-region 'disabled nil)
+  (put 'scroll-left 'disabled nil)
+  (put 'scroll-right 'disabled nil)
+  (put 'dired-find-alternate-file 'disabled nil)
+
+  (auto-save-visited-mode 1)
+
+  (connection-local-set-profile-variables
+   'remote-without-auth-sources
+   '((auth-sources . nil)))
+
+  (connection-local-set-profiles
+   '(:application tramp :protocol "sudo"
+                  :machine "plato" :user "root")
+   'remote-without-auth-sources)
+
+  ;; From https://emacs.stackexchange.com/a/64616
+  (defun a-t/toggle-alpha-on-fullscreen (&optional frame)
+    "Set FRAME's `alpha-background' to 1 if fullscreen and 0.8 otherwise."
+    (let ((fullscreen-p (eq (frame-parameter frame 'fullscreen) 'fullboth))
+          (current-alpha (frame-parameter frame 'alpha-background)))
+      (cond
+       ((and
+         fullscreen-p
+         (< current-alpha 1))
+        (set-frame-parameter frame 'alpha-background 1.0))
+       ((and
+         (not fullscreen-p)
+         (or (null current-alpha)
+             (= current-alpha 1)))
+        (set-frame-parameter frame 'alpha-background 0.8)))))
+
+  (add-hook 'window-size-change-functions #'a-t/toggle-alpha-on-fullscreen)
+
+  (defun a-t/modernize-tty ()
+    "Replace window borders and special glyphs with more modern looking alternatives."
+    (unless (display-graphic-p)
+      (let ((display-table (or buffer-display-table
+                               standard-display-table)))
+        (set-display-table-slot display-table 'vertical-border ?┃) ; Replace pipe with box
+                                        ; segment
+        (set-display-table-slot display-table 'truncation ? )      ; Replace $ with space
+        (tty-tip-mode 1))))
+
+  (add-hook 'window-configuration-change-hook #'a-t/modernize-tty)
+
+  ;; Enable ‘outline-minor-mode’ in elisp. Useful for code folding.
+  (add-hook 'emacs-lisp-mode-hook #'outline-minor-mode)
+
+  ;; Programming
+  (add-to-list 'auto-mode-alist '("\\.clang\\(-\\(format\\|tidy\\)\\|d\\)" . conf-mode))
+
+  (add-hook 'compilation-filter-hook 'ansi-color-compilation-filter)
+  (add-hook 'shell-mode-hook 'ansi-color-for-comint-mode-on))
 
 (use-package apropos
   :custom
@@ -110,38 +244,23 @@
   :config
   (push 'command-history savehist-additional-variables))
 
-(recentf-mode 1)
+(use-package term/xterm
+  :init
+  (xterm-mouse-mode 1) ; For TTY
+  :custom
+  (xterm-extra-capabilities '(getSelection
+                              setSelection
+                              modifyOtherKeys)))
 
-(setopt auto-save-visited-predicate
-        (lambda()
-          (not (string-match "\\.gpg" buffer-file-name))))
-(auto-save-visited-mode 1)
-
-(context-menu-mode 1)
-(xterm-mouse-mode 1) ; for TTY
-(setopt xterm-extra-capabilities '(getSelection
-                                   setSelection
-                                   modifyOtherKeys))
-
-(menu-bar-mode -1)
-(tool-bar-mode -1)
-(scroll-bar-mode -1)
-
-(line-count-global-mode 1)
-(column-number-mode 1)
-
-(global-visual-line-mode 1)
-(global-word-wrap-whitespace-mode 1)
+;;;; Extensions: ‘line-count’
+(use-package line-count ; From user-lisp
+  :init
+  (line-count-global-mode 1))
 
 ;;;; ‘display-line-numbers’
 (use-package display-line-numbers ; Builtin
   :hook
   prog-mode text-mode)
-
-;;;; ‘uniquify’
-(use-package uniquify ; Builtin
-  :custom
-  (uniquify-buffer-name-style 'forward))
 
 ;;;; ‘electric’
 (use-package electric ; Builtin
@@ -152,117 +271,7 @@
   (electric-quote-comment t)
   (electric-quote-string t))
 
-(delete-selection-mode 1)
-(setq-default blink-matching-paren-highlight-offscreen t
-              show-paren-context-when-offscreen t)
-
-(setq-default fill-column 90
-              emacs-lisp-docstring-fill-column nil
-              sentence-end-double-space nil)
-
-;; Replace tabs with spaces
-(defun a-t/disable-tabs ()
-  "Use spaces and not tabs for indentation, unless in ‘makefile-mode’"
-  (unless (derived-mode-p 'makefile-mode)
-    (indent-tabs-mode -1)))
-
-(add-hook 'prog-mode-hook #'a-t/disable-tabs)
-
-(global-auto-revert-mode 1)
-(global-so-long-mode 1)
-
-(setopt scroll-margin 1
-        scroll-conservatively 10
-        scroll-preserve-screen-position 1
-        mouse-wheel-progressive-speed nil)
-
-;; From https://karthinks.com/software/even-more-batteries-included-with-emacs/
-;; Get DWIM behavior from ‘scroll-other-window’
-(setq other-window-scroll-default
-      (lambda ()
-        (or (get-mru-window nil nil 'not-this-one-dummy)
-            (next-window)               ;fall back to next window
-            (next-window nil nil 'visible))))
-
-;; Display a counter in I-search, showing total number of matches, as well as the current
-;; position in them. Taken from Protesilaos Stavrou.
-(setopt isearch-lazy-count t
-        lazy-count-prefix-format "(%s/%s) "
-        lazy-count-suffix-format nil
-        search-whitespace-regexp ".*?")
-
-(package-autosuggest-mode 1)
-
-;;; Security
-
-(setopt trusted-content '("~/Projects/" "~/Documents/")
-        auth-sources '("secrets:App Passwords" "~/.authinfo.gpg"))
-
-;; Make local sudo always prompt for a password, as opposed to looking it up in
-;; ‘auth-sources’. From
-;; https://emacs.stackexchange.com/questions/64062/how-to-avoid-using-auth-sources-when-editing-with-sudo
-(setopt tramp-completion-use-auth-sources nil)
-
-(connection-local-set-profile-variables
- 'remote-without-auth-sources
- '((auth-sources . nil)))
-
-(connection-local-set-profiles
- '(:application tramp :protocol "sudo"
-                :machine "plato" :user "root")
- 'remote-without-auth-sources)
-
-(setopt enable-local-variables :safe)
-
 ;;; Theme & style
-
-(setq-default cursor-type 'box)
-
-(setopt elisp-fontify-semantically t
-        elisp-add-help-echo nil
-        font-lock-maximum-decoration 3
-        treesit-font-lock-level 3
-        compilation-scroll-output t)
-
-;; From https://emacs.stackexchange.com/a/64616
-(defun a-t/toggle-alpha-on-fullscreen (&optional frame)
-  "Set FRAME's `alpha-background' to 1 if fullscreen and 0.8 otherwise."
-  (let ((fullscreen-p (eq (frame-parameter frame 'fullscreen) 'fullboth))
-        (current-alpha (frame-parameter frame 'alpha-background)))
-    (cond
-     ((and
-       fullscreen-p
-       (< current-alpha 1))
-      (set-frame-parameter frame 'alpha-background 1.0))
-     ((and
-       (not fullscreen-p)
-       (or (null current-alpha)
-           (= current-alpha 1)))
-      (set-frame-parameter frame 'alpha-background 0.8)))))
-
-(add-hook 'window-size-change-functions #'a-t/toggle-alpha-on-fullscreen)
-
-;;;; Style: fringe indicators & window dividers
-(setq-default window-divider-default-right-width 3)
-(window-divider-mode 1)
-
-(setopt fringe-indicator-alist
-        (assq-delete-all 'truncation
-                         (assq-delete-all 'continuation
-                                          fringe-indicator-alist)))
-
-(defun a-t/modernize-tty ()
-  "Replace window borders and special glyphs with more modern looking alternatives."
-  (unless (display-graphic-p)
-    (let ((display-table (or buffer-display-table
-                             standard-display-table)))
-      (set-display-table-slot display-table 'vertical-border ?┃) ; Replace pipe with box
-                                                                 ; segment
-      (set-display-table-slot display-table 'truncation ? )      ; Replace $ with space
-      (tty-tip-mode 1))))
-
-(add-hook 'window-configuration-change-hook #'a-t/modernize-tty)
-
 ;;;; Style: mode line
 (defun a-t/apply-use-icons ()
   "Set icon minor-modes to match `a-t/use-icons'."
@@ -277,10 +286,6 @@
     (setopt mode-line-collapse-minor-modes-to " ...")
     (setopt magit-format-file-function #'magit-format-file-default)))
 
-(defun a-t/apply-use-icons-dired ()
-  "Set `nerd-icons-dired-mode' in the current dired buffer to match `a-t/use-icons'."
-  (nerd-icons-dired-mode (if a-t/use-icons 1 -1)))
-
 (defcustom a-t/use-icons (not (string= (getenv "TERM") "dumb"))
   "Whether to use icons in the mode-line."
   :type 'boolean
@@ -288,13 +293,15 @@
          (set-default sym val)
          (a-t/apply-use-icons)))
 
-(require 'mode-line-config)
-(a-t/mode-line-setup 1)
-
-(setopt mode-line-collapse-minor-modes '(not flymake-mode)
-        mode-line-collapse-minor-modes-to (if a-t/use-icons " " " ...")
-        mode-line-modes-delimiters nil
-        mode-line-compact 'long)
+(use-package mode-line-config
+  :demand t
+  :init
+  (a-t/mode-line-setup 1)
+  :custom
+  (mode-line-collapse-minor-modes '(not flymake-mode))
+  (mode-line-collapse-minor-modes-to (if a-t/use-icons " " " ..."))
+  (mode-line-modes-delimiters nil)
+  (mode-line-compact 'long))
 
 ;;;; Style: theme
 (load "~/.config/emacs/season-colors.el")
@@ -404,27 +411,6 @@
   (shr-use-colors nil)
   (shr-use-fonts nil))
 
-(use-package hl-line ; Builtin
-  :demand t
-  :hook
-  (dired-mode
-   elfeed-search-mode
-   git-rebase-mode
-   grep-mode
-   ibuffer-mode
-   log-view-mode
-   magit-log-mode
-   occur-mode
-   org-agenda-mode
-   pdf-outline-buffer-mode
-   proced-mode
-   gnus-server-mode
-   gnus-browse-mode
-   gnus-summary-mode
-   gnus-group-mode
-   tabulated-list-mode
-   apropos-mode))
-
 (defun a-t/disable-visual-line-mode ()
   "Disable ‘visual-line-mode’ and associated modes."
   (unless (derived-mode-p 'hexl-mode)
@@ -435,25 +421,47 @@
                   column-number-mode (not hl-line-mode)
                   line-move-visual (not hl-line-mode)))))
 
-(add-hook 'hl-line-mode-hook #'a-t/disable-visual-line-mode)
+(use-package hl-line ; Builtin
+  :demand t
+  :hook
+  ((dired-mode
+    elfeed-search-mode
+    git-rebase-mode
+    grep-mode
+    ibuffer-mode
+    log-view-mode
+    magit-log-mode
+    occur-mode
+    org-agenda-mode
+    pdf-outline-buffer-mode
+    proced-mode
+    gnus-server-mode
+    gnus-browse-mode
+    gnus-summary-mode
+    gnus-group-mode
+    tabulated-list-mode
+    apropos-mode)
 
-(advice-add #'grep-change-to-grep-edit-mode
-            :after (lambda()
-                     (when hl-line-mode
-                       (hl-line-mode -1))))
+   (hl-line-mode . a-t/disable-visual-line-mode))
 
-(advice-add #'grep-edit-save-changes
-            :after (lambda ()
-                     (hl-line-mode 1)))
+  :config
+  (advice-add #'grep-change-to-grep-edit-mode
+              :after (lambda()
+                       (when hl-line-mode
+                         (hl-line-mode -1))))
 
-(advice-add #'occur-edit-mode
-            :after (lambda()
-                     (when hl-line-mode
-                       (hl-line-mode -1))))
+  (advice-add #'grep-edit-save-changes
+              :after (lambda ()
+                       (hl-line-mode 1)))
 
-(advice-add #'occur-cease-edit
-            :after (lambda ()
-                     (hl-line-mode 1)))
+  (advice-add #'occur-edit-mode
+              :after (lambda()
+                       (when hl-line-mode
+                         (hl-line-mode -1))))
+
+  (advice-add #'occur-cease-edit
+              :after (lambda ()
+                       (hl-line-mode 1))))
 
 ;;;; Style: ‘hl-todo’
 (use-package hl-todo
@@ -468,9 +476,6 @@
 (load "~/.config/emacs/org-config")
 
 ;;; Programming
-
-;; Enable ‘outline-minor-mode’ in elisp. Useful for code folding.
-(add-hook 'emacs-lisp-mode-hook #'outline-minor-mode)
 
 (use-package autoinsert ; Builtin
   ;; Used to automatically insert header guards & #include macros when a header file has
@@ -548,6 +553,11 @@
   (add-to-list 'eglot-ignored-server-capabilities :inlayHintProvider)
   (add-to-list 'eglot-ignored-server-capabilities :documentHighlightProvider)
 
+  (when-let* ((entry (assq 'eglot--managed-mode mode-line-misc-info))
+              (fmt (cadr entry)))
+    (setcar fmt " ") ; Remove "["
+    (setcar (last fmt) " ")) ; Remove "]"
+
   :custom
   (eglot-autoshutdown t)
   (eglot-extend-to-xref t)
@@ -568,35 +578,11 @@
   :config
   (eglot-inactive-regions-mode 1))
 
-(with-eval-after-load 'eglot
-  (when-let* ((entry (assq 'eglot--managed-mode mode-line-misc-info))
-              (fmt (cadr entry)))
-    (setcar fmt " ") ; Remove "["
-    (setcar (last fmt) " "))) ; Remove "]"
-
 ;;;; ‘Treesitter’
 (use-package treesit ; Builtin
   :custom
   (treesit-enabled-modes t)
   (treesit-auto-install-grammar 'always))
-
-(defun a-t/c-config ():
-  "Set custom C/C++ options."
-  (setopt c-ts-indent-offset 6)
-  (setq-local compile-command "cmake -S .. -B ../build && cmake --build ../build"
-              electric-indent-inhibit t)
-  (electric-indent-mode -1)
-  (keymap-set c-ts-base-mode-map "C-c C-c" #'compile)
-  (keymap-set c-ts-base-mode-map "C-c c" #'compile))
-
-(defun a-t/python-config ()
-  "Set custom python options."
-  (setopt python-indent-guess-indent-offset-verbose nil))
-
-(defun a-t/python-always-send-main (orig-fun start end &optional send-main msg no-cookie)
-  (funcall orig-fun start end t msg no-cookie))
-
-(advice-add 'python-shell-send-region :around #'a-t/python-always-send-main)
 
 ;;;; Extensions: ‘pyvenv’
 (use-package pyvenv
@@ -612,13 +598,33 @@
                       (pyvenv-auto-run)
                       (pyvenv-mode))))
 
-(add-hook 'c-ts-base-mode-hook #'a-t/c-config)
-(add-hook 'python-ts-base-mode-hook #'a-t/python-config)
+(use-package c-ts-mode
+  :hook
+  (c-ts-base-mode . a-t/c-config)
+  :config
 
-(add-to-list 'auto-mode-alist '("\\.clang\\(-\\(format\\|tidy\\)\\|d\\)" . conf-mode))
+  (defun a-t/c-config ():
+         "Set custom C/C++ options."
+         (setopt c-ts-indent-offset 6)
+         (setq-local compile-command "cmake -S .. -B ../build && cmake --build ../build"
+                     electric-indent-inhibit t)
+         (electric-indent-mode -1)
+         (keymap-set c-ts-base-mode-map "C-c C-c" #'compile)
+         (keymap-set c-ts-base-mode-map "C-c c" #'compile)))
 
-(add-hook 'compilation-filter-hook 'ansi-color-compilation-filter)
-(add-hook 'shell-mode-hook 'ansi-color-for-comint-mode-on)
+(use-package python-ts-mode
+  :hook
+  (python-ts-base-mode . a-t/python-config)
+  :config
+
+  (defun a-t/python-config ()
+    "Set custom python options."
+    (setopt python-indent-guess-indent-offset-verbose nil))
+
+  (defun a-t/python-always-send-main (orig-fun start end &optional send-main msg no-cookie)
+    (funcall orig-fun start end t msg no-cookie))
+
+  (advice-add 'python-shell-send-region :around #'a-t/python-always-send-main))
 
 ;;;; ‘GDB’
 (use-package gdb-mi ; Builtin
@@ -711,10 +717,10 @@
   (bibtex-dialect 'biblatex)
   (TeX-engine 'luatex)
   (TeX-electric-sub-and-superscript t)
-  (TeX-electric-macro t))
-
-(add-hook 'TeX-after-compilation-finished-functions
-          #'TeX-revert-document-buffer)
+  (TeX-electric-macro t)
+  :config
+  (add-hook 'TeX-after-compilation-finished-functions
+            #'TeX-revert-document-buffer))
 
 ;;;; Extensions: ‘pdf-tools’
 (use-package pdf-tools
@@ -768,17 +774,7 @@
   :custom
   (repeat-exit-timeout 1.5))
 
-;;;; Folding
-;;;;; Extensions: ‘treesit-fold’
-(use-package treesit-fold
-  :init
-  (global-treesit-fold-mode))
-
 ;;;; ‘Dired’
-;; Enable long listing in dired, sort directories before other files, use human-readable
-;; file sizes (KB, GB, etc), and don't show hidden files (including . and ..).
-(setq-default dired-listing-switches "-Agho --group-directories-first"
-              dired-switches-in-mode-line nil)
 
 (use-package dired
   :demand t
@@ -791,6 +787,11 @@
   (dired-mode . dired-omit-mode)
   (dired-mode . turn-on-gnus-dired-mode)
   :custom
+  ;; Enable long listing in dired, sort directories before other files, use human-readable
+  ;; file sizes (KB, GB, etc), and don't show hidden files (including . and ..).
+  (dired-listing-switches "-Agho --group-directories-first")
+  (dired-switches-in-mode-line nil)
+
   (dired-dwim-target t)
   (dired-omit-verbose nil)
   (dired-mouse-drag-files 'move)
@@ -821,20 +822,22 @@
   (diredfl-ignore-compressed-flag nil))
 
 ;;;; Extensions: ‘jinx’
-(defvar-keymap a-t/jinx-prefix-map
-  :doc "Prefix map for jinx commands."
-  "M-$" #'jinx-correct
-  "M-n" #'jinx-next
-  "M-a" #'jinx-correct-all)
 
 (use-package jinx
   :ensure t
   :demand t
   :hook (emacs-startup . global-jinx-mode)
+  :init
+  (defvar-keymap a-t/jinx-prefix-map
+    :doc "Prefix map for jinx commands."
+    "M-$" #'jinx-correct
+    "M-n" #'jinx-next
+    "M-a" #'jinx-correct-all)
   :bind-keymap ("M-$" . a-t/jinx-prefix-map)
+  :custom
+  (jinx-languages "en_US")
+  (jinx-camel-modes t)
   :config
-  (setopt jinx-languages "en_US"
-          jinx-camel-modes t)
   (define-key jinx-overlay-map (kbd "M-$") nil)
   (define-key jinx-correct-map  (kbd "M-$") nil)
 
@@ -903,8 +906,9 @@
   :demand t)
 
 ;;;; Extensions: ‘VEMCO’ Stack
-
-(defun a-t/hide-completions-cursor ()
+(use-package minibuffer
+  :init
+  (defun a-t/hide-completions-cursor ()
   "Set ‘cursor-type’ to nil locally.
 
 Meant to be added to ‘completion-list-mode-hook’."
@@ -936,7 +940,6 @@ Meant to be added to ‘completion-list-mode-hook’."
           (nconc (mapcar #'cdr (sort h #'car-less-than-car))
                  (minibuffer--sort-by-length-alpha rest)))))))
 
-(use-package minibuffer
   :bind
   (:map minibuffer-local-completion-map
         ([remap minibuffer-complete-word] . self-insert-command)) ; SPC
@@ -1035,25 +1038,30 @@ Meant to be added to ‘completion-list-mode-hook’."
          ("M-s l" . consult-line)
          ("M-s L" . consult-line-multi))
   :init
-  (setopt xref-show-xrefs-function #'consult-xref
-          xref-show-definitions-function #'consult-xref)
+
   (defun a-t/consult-fd-home ()
     (interactive)
     (consult-fd (getenv "HOME")))
 
-  (setopt consult-fd-args
-          '("fd --color=never --hidden --follow --type file")
-          consult-ripgrep-args
-          '("rg --null --line-buffered --color=never --max-columns=1000 --path-separator /"
-            "--smart-case --no-heading --with-filename --line-number --hidden")
-          consult-find-args
-          '("find -L . -type f")
-          consult-grep-args
-          '("grep" (consult--grep-exclude-args)
-            "--null --line-buffered --color=never --ignore-case"
-            "--with-filename --line-number -I -r"))
+  :custom
+
+  (consult-fd-args
+   '("fd --color=never --hidden --follow --type file"))
+  (consult-ripgrep-args
+   '("rg --null --line-buffered --color=never --max-columns=1000 --path-separator /"
+     "--smart-case --no-heading --with-filename --line-number --hidden"))
+  (consult-find-args
+   '("find -L . -type f"))
+  (consult-grep-args
+   '("grep" (consult--grep-exclude-args)
+     "--null --line-buffered --color=never --ignore-case"
+     "--with-filename --line-number -I -r"))
+
+  (xref-show-xrefs-function #'consult-xref)
+  (xref-show-definitions-function #'consult-xref)
+  (consult-async-min-input 2)
+
   :config
-  (setopt consult-async-min-input 2)
   (when-let* ((entry (assoc 'perl consult-async-split-styles-alist)))
     (setf (cadr (memq :initial entry)) ?:))
 
@@ -1136,6 +1144,11 @@ Meant to be added to ‘completion-list-mode-hook’."
 (use-package nerd-icons-dired
   :ensure t
   :after (nerd-icons dired)
+  :init
+  (defun a-t/apply-use-icons-dired ()
+    "Set `nerd-icons-dired-mode' in the current dired buffer to match `a-t/use-icons'."
+    (nerd-icons-dired-mode (if a-t/use-icons 1 -1)))
+  :config
   :hook
   (dired-mode . a-t/apply-use-icons-dired))
 
@@ -1147,7 +1160,7 @@ Meant to be added to ‘completion-list-mode-hook’."
   (setf (cdr (assq 'symbol-help nerd-icons-completion-category-icons))
         '(nerd-icons-codicon "nf-cod-arrow_small_right"  nerd-icons-silver))
   :hook
-  (marginalia-mode-hook . nerd-icons-completion-marginalia-setup))
+  (marginalia-mode . nerd-icons-completion-marginalia-setup))
 
 (use-package nerd-icons-grep
   :ensure t
