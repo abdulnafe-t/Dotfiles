@@ -391,7 +391,8 @@
   (pulsar-region-change-face 'mode-line-active)
   (pulsar-highlight-face 'mode-line-active)
   (pulsar-tty-color season-dim)
-  (pulsar-delay 0.03)
+  (pulsar-delay 0.06)
+  (pulsar-iterations 2)
   :config
   (push 'kill-visual-line pulsar-pulse-functions)
   (push 'minibuffer-complete-and-exit pulsar-pulse-functions)
