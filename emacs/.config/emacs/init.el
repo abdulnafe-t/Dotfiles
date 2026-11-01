@@ -1613,10 +1613,6 @@ calling ‘comment-dwim’ in that case."
                             hungry-delete-forward))
     (push hungry-command completion-preview-commands)))
 
-;;;; Extensions: ‘wiki-summary’
-(use-package wiki-summary
-  :ensure t)
-
 ;;;; Extensions: ‘csv-mode’
 (use-package csv-mode
   :ensure t
