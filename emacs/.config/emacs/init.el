@@ -407,13 +407,13 @@
   (pulsar-region-face 'mode-line-active)
   (pulsar-region-change-face 'mode-line-active)
   (pulsar-highlight-face 'mode-line-active)
-  (pulsar-tty-color season-dim)
   (pulsar-delay 0.06)
   (pulsar-iterations 2)
   :config
   (push 'kill-visual-line pulsar-pulse-functions)
   (push 'minibuffer-complete-and-exit pulsar-pulse-functions)
-  (push 'find-function-on-key pulsar-pulse-functions))
+  (push 'find-function-on-key pulsar-pulse-functions)
+  (setq pulsar-tty-color season-dim))
 
 ;;;; Style: ‘shr’
 (use-package shr ; Builtin
