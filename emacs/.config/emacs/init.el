@@ -146,9 +146,13 @@
   (defun a-t/get-file-path ()
     "Display the path to the current file, and copy it to the kill-ring."
     (interactive)
-    (let* ((file-path (buffer-file-name)))
-      (kill-new file-path)
-      (message "%s" file-path)))
+    (let* ((file-path (if (derived-mode-p 'dired-mode)
+                          (dired-current-directory)
+                        (buffer-file-name))))
+      (if (null file-path)
+          (message "Buffer not visiting a file.")
+        (kill-new file-path)
+        (message "%s" file-path))))
 
   (keymap-global-set "C-c f" #'a-t/get-file-path)
 
@@ -775,7 +779,6 @@
   (repeat-exit-timeout 1.5))
 
 ;;;; ‘Dired’
-
 (use-package dired
   :demand t
   :init
