@@ -41,9 +41,14 @@
   ;; Emacs source code
   (find-function-C-source-directory "~/Etc/Programs/emacs-c-code")
 
+  ;; Noise
   (inhibit-splash-screen t)
   (initial-scratch-message nil)
   (visible-bell nil)
+
+  ;; Server
+  (server-log t)
+  (server-client-instructions nil)
 
   ;; Mode line
   (mode-line-percent-position nil)
