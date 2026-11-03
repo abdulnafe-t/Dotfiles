@@ -83,9 +83,10 @@
   ;; ‘query-replace’
   ;; (query-replace-show-preview 'both)
 
-  ;; Mark
+  ;; Mark & region
   (set-mark-command-repeat-pop t)
   (exchange-point-and-mark-highlight-region nil)
+  (highlight-nonselected-windows t)
 
   ;; Mouse
   (dnd-indicate-insertion-point t)
