@@ -44,6 +44,7 @@ local bluetooth_manager = terminal .. "bluetui"
 -------------------
 
 hl.on("hyprland.start", function()
+          hl.exec_cmd("sh "..  os.getenv("HOME") .. "/.local/bin/set-season-theme")
           hl.exec_cmd("foot --server")
           hl.exec_cmd("udiskie -s")
           hl.exec_cmd("systemctl --user import-environment GTK_THEME XCURSOR_THEME XCURSOR_SIZE HYPRCURSOR_THEME HYPRCURSOR_SIZE GTK_CURSOR_THEME QT_QPA_PLATFORMTHEME")
