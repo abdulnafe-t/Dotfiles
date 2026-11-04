@@ -83,7 +83,27 @@ string before other info."
      ((marginalia--library-doc file)
       :truncate 1.0 :face 'marginalia-documentation))))
 
-(dolist (type '(function variable package symbol imenu theme))
+(defun a-t/marginalia-annotate-buffer (cand)
+  "Annotate buffer CAND without the file path."
+  (when-let* ((buffer (or (and (stringp cand)
+                               (get-text-property 0 'uniquify-orig-buffer cand))
+                          (get-buffer cand))))
+    (if (buffer-live-p buffer)
+        (marginalia--fields
+         ((marginalia--buffer-status buffer)))
+      (marginalia--fields ("(dead buffer)" :face 'error)))))
+
+(defun a-t/marginalia-annotate-bookmark (cand)
+  "Annotate bookmark CAND without the first line."
+  (when-let* ((bm (assoc cand (bound-and-true-p bookmark-alist))))
+    (marginalia--fields
+     ((marginalia--bookmark-type bm) :width 10 :face 'marginalia-type)
+     ((or (bookmark-prop-get bm 'filename)
+          (bookmark-prop-get bm 'location))
+      :truncate (if (bookmark-prop-get bm 'filename) -0.5 0.5)
+      :face 'marginalia-file-name))))
+
+(dolist (type '(function variable package symbol imenu theme buffer bookmark))
   (add-to-list 'marginalia-annotators
                (list type (intern (concat "a-t/marginalia-annotate-" (symbol-name type)))
                      'builtin 'none)))
