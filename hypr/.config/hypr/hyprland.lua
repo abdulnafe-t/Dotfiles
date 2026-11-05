@@ -39,6 +39,8 @@ local mixer             = terminal .. "wiremix"
 local network_manager   = terminal .. "nmtui"
 local bluetooth_manager = terminal .. "bluetui"
 
+local messenger = "zapzap"
+
 -------------------
 ---- AUTOSTART ----
 -------------------
@@ -94,6 +96,7 @@ hl.bind(mainMod .. " + EXCLAM", hl.dsp.exec_cmd("dunstctl context"))
 hl.bind(mainMod .. " + U", hl.dsp.exec_cmd(mixer))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(network_manager))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(bluetooth_manager))
+hl.bind(mainMod .. " + X", hl.dsp.exec_cmd(messenger))
 
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))
