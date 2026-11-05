@@ -88,6 +88,9 @@
   ;; ‘query-replace’
   ;; (query-replace-show-preview 'both)
 
+  ;; Packages
+  (package-menu-use-current-if-no-marks nil)
+
   ;; Mark & region
   (set-mark-command-repeat-pop t)
   (exchange-point-and-mark-highlight-region nil)
@@ -97,6 +100,7 @@
   (dnd-indicate-insertion-point t)
   (mouse-drag-and-drop-region 'control)
   (mouse-drag-and-drop-region-cut-when-buffers-differ t)
+  (mouse-drag-and-drop-region-cross-program t)
   (mouse-autoselect-window t)
   (focus-follows-mouse t)
 
@@ -110,6 +114,8 @@
   (scroll-conservatively 10)
   (scroll-preserve-screen-position 1)
   (mouse-wheel-progressive-speed nil)
+  (auto-window-vscroll nil)
+  (comint-scroll-to-bottom-on-input 'this)
 
   ;; Display a counter in I-search, showing total number of matches, as well as the
   ;; current position in them. Taken from Protesilaos Stavrou.
@@ -133,6 +139,7 @@
   (elisp-add-help-echo nil)
   (font-lock-maximum-decoration 3)
   (treesit-font-lock-level 3)
+  (redisplay-skip-fontification-on-input t)
 
   ;; Misc.
   (auto-save-visited-predicate #'(lambda()
@@ -140,7 +147,7 @@
   (uniquify-buffer-name-style 'forward)
   (blink-matching-paren-highlight-offscreen t)
   (show-paren-context-when-offscreen t)
-  (compilation-scroll-output t)
+  (compilation-scroll-output 'first-error)
   (window-divider-default-right-width 3)
   (fringe-indicator-alist
    (assq-delete-all 'truncation
@@ -270,7 +277,10 @@
 ;;;; ‘display-line-numbers’
 (use-package display-line-numbers ; Builtin
   :hook
-  prog-mode text-mode)
+  prog-mode text-mode
+  :config
+  (setq-default display-line-numbers-grow-only t
+                display-line-numbers-width 4))
 
 ;;;; ‘electric’
 (use-package electric ; Builtin
@@ -800,7 +810,7 @@
   ;; file sizes (KB, GB, etc), and don't show hidden files (including . and ..).
   (dired-listing-switches "-Agho --group-directories-first")
   (dired-switches-in-mode-line nil)
-
+  (dired-mark-region 'line)
   (dired-dwim-target t)
   (dired-omit-verbose nil)
   (dired-mouse-drag-files 'move)
