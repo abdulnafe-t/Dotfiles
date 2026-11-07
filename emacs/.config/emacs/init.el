@@ -16,7 +16,6 @@
 
   (column-number-mode 1)
 
-  (global-visual-line-mode 1)
   (global-word-wrap-whitespace-mode 1)
 
   (context-menu-mode 1)
@@ -155,6 +154,9 @@
                                      fringe-indicator-alist)))
 
   :config
+
+  (add-hook 'prog-mode-hook #'visual-line-mode)
+  (add-hook 'text-mode-hook #'visual-line-mode)
 
   (defun a-t/get-file-path ()
     "Display the path to the current file, and copy it to the kill-ring."
@@ -431,11 +433,10 @@
   (shr-use-colors nil)
   (shr-use-fonts nil))
 
-(defun a-t/disable-visual-line-mode ()
-  "Disable ‘visual-line-mode’ and associated modes."
+(defun a-t/toggle-truncate-lines ()
+  "Toggle line truncation."
   (unless (derived-mode-p 'hexl-mode)
     (let ((inhibit-message t))
-      (visual-line-mode (not hl-line-mode))
       (toggle-truncate-lines hl-line-mode)
       (setq-local cursor-type (if hl-line-mode nil 'box)
                   column-number-mode (not hl-line-mode)
@@ -462,7 +463,7 @@
     tabulated-list-mode
     apropos-mode)
 
-   (hl-line-mode . a-t/disable-visual-line-mode))
+   (hl-line-mode . a-t/toggle-truncate-lines))
 
   :config
   (advice-add #'grep-change-to-grep-edit-mode
@@ -659,16 +660,14 @@
                   column-number-mode nil
                   mode-line-format-center nil)
       (display-line-numbers-mode 1)
-      (line-count-mode -1)
-      (visual-line-mode -1)))
+      (line-count-mode -1)))
 
   (defun a-t/gdb--configure-special-buffer ()
     "Strip mode-line noise in GDB special buffers."
     (setq-local line-number-mode nil
                 column-number-mode nil
                 mode-line-format-center nil)
-    (line-count-mode -1)
-    (visual-line-mode -1))
+    (line-count-mode -1))
 
   (defun a-t/gdb--cleanup-source-buffer ()
     "Restore source buffers after GDB exits."
