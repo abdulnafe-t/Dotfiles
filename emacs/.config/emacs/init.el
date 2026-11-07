@@ -938,6 +938,12 @@ Meant to be added to ‘completion-list-mode-hook’."
 Meant to be added to ‘completion-list-mode-hook’."
   (setq-local scroll-conservatively 101))
 
+(defun a-t/truncate-lines ()
+  "Set ‘truncate-lines’ to t buffer-locally.
+
+Meant to be added to ‘completion-list-mode-hook’."
+  (setq-local truncate-lines t))
+
 (defun a-t/sort-history-length-alpha (completions)
   "Sort COMPLETIONS with history first, then by length, and finally alphabetically."
   (let ((hist (minibuffer--sort-preprocess-history minibuffer-completion-base)))
@@ -964,6 +970,7 @@ Meant to be added to ‘completion-list-mode-hook’."
   :hook
   (minibuffer-setup . cursor-intangible-mode)
   (completion-list-mode . a-t/hide-completions-cursor)
+  (completion-list-mode . a-t/truncate-lines)
   (completion-list-mode . a-t/prevent-cursor-recentering)
 
   :config
