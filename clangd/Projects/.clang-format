@@ -23,7 +23,18 @@ ReferenceAlignment: Left
 
 SpaceBeforeCpp11BracedList: true
 SpaceAfterTemplateKeyword: false
+SpaceAfterOperatorKeyword: true
 RemoveEmptyLinesInUnwrappedLines: true
+SpaceBeforeParens: Custom
+SpaceBeforeParensOptions:
+  AfterControlStatements: true
+  AfterFunctionDefinitionName: false
+  AfterForeachMacros: true
+  AfterFunctionDeclarationName: false
+  AfterIfMacros: true
+  AfterOverloadedOperator: true
+SpaceBeforeSquareBrackets: false
+SpaceBeforeRangeBasedForLoopColon: true
 
 NamespaceIndentation: All
 IndentCaseLabels: false
