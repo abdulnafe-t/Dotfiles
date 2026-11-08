@@ -54,6 +54,7 @@ hl.on("hyprland.start", function()
           hl.exec_cmd("emacs --daemon")
           hl.exec_cmd("hyprpaper")
           hl.exec_cmd("sleep 1; keepassxc")
+          hl.exec_cmd("fcitx5 -d")
 end)
 
 -------------------------------
