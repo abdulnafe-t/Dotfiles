@@ -509,7 +509,17 @@
   :config
   (define-auto-insert
     '("\\.\\([Hh]\\|hh\\|hpp\\|hxx\\|h\\+\\+\\)\\'" . "C / C++ header (#pragma once)")
-    '(nil "#pragma once" n n _)))
+    '(nil "#pragma once" n n -))
+
+  (define-auto-insert
+    '("\\.\\([Cc]\\|cc\\|cpp\\|cxx\\|c\\+\\+\\)\\'" . "C / C++ program (with line breaks)")
+    '(nil "#include \""
+          (let ((stem (file-name-sans-extension buffer-file-name))
+                ret)
+            (dolist (ext '("H" "h" "hh" "hpp" "hxx" "h++") ret)
+              (when (file-exists-p (concat stem "." ext))
+                (setq ret (file-name-nondirectory (concat stem "." ext))))))
+          & "\"\n\n" | -10)))
 
 (use-package flymake ; Builtin
   ;; Used for syntax checking. Disable its modeling lighter, but keep the error counters
