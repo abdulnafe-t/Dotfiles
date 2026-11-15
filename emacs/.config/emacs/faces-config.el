@@ -143,7 +143,18 @@
       (set-face-attribute 'diredfl-compressed-file-suffix nil :foreground (face-foreground 'diredfl-compressed-file-name))))
 
   (with-eval-after-load 'nerd-icons-completion
-    (set-face-attribute 'nerd-icons-completion-dir-face nil :foreground (face-foreground 'a-t-dir-face))))
+    (set-face-attribute 'nerd-icons-completion-dir-face nil :foreground (face-foreground 'a-t-dir-face)))
+
+  (with-eval-after-load 'git-commit-ts-mode
+    (set-face-attribute 'git-commit-summary                     nil :inherit 'bold :foreground (face-foreground 'default))
+    (set-face-attribute 'git-commit-ts-title-face               nil :inherit 'git-commit-summary)
+    (set-face-attribute 'git-commit-ts-prefix-face              nil :inherit nil :foreground (face-foreground 'default))
+    (set-face-attribute 'git-commit-ts-change-face              nil :inherit 'font-lock-comment-face)
+    (set-face-attribute 'git-commit-ts-punctuation-special-face nil :inherit 'error)
+    (set-face-attribute 'git-commit-ts-scope-face               nil :inherit 'font-lock-function-name-face))
+
+  (with-eval-after-load 'magit
+    (set-face-attribute 'magit-keyword-squash nil :foreground (face-foreground 'error))))
 
 (if (daemonp)
     (add-hook 'after-make-frame-functions
