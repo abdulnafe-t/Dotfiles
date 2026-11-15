@@ -610,7 +610,10 @@
 (use-package treesit ; Builtin
   :custom
   (treesit-enabled-modes t)
-  (treesit-auto-install-grammar 'always))
+  (treesit-auto-install-grammar 'always)
+  :config
+  (add-to-list 'treesit-language-source-alist
+               '(gitcommit . ("https://github.com/gbprod/tree-sitter-gitcommit"))))
 
 ;;;; Extensions: ‘pyvenv’
 (use-package pyvenv
