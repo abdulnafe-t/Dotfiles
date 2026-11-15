@@ -1520,6 +1520,12 @@ Meant to be added to ‘completion-list-mode-hook’."
   :ensure t
   :after magit)
 
+;;;; Extensions: ‘git-commit-ts-mode’
+(use-package git-commit-ts-mode
+  :ensure t
+  :custom
+  (git-commit-major-mode 'git-commit-ts-mode))
+
 ;;;; Extensions: ‘expand-region’
 (use-package expand-region
   :ensure t
