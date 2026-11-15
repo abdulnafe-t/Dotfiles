@@ -37,9 +37,6 @@
 
   :custom
 
-  ;; Emacs source code
-  (find-function-C-source-directory "~/Etc/Programs/emacs-c-code")
-
   ;; Noise
   (inhibit-splash-screen t)
   (initial-scratch-message nil)
@@ -1569,7 +1566,7 @@ Meant to be added to ‘completion-list-mode-hook’."
   (auto-read-only-protect-projects t)
   :config
   (add-to-list 'auto-read-only-file-regexps
-               (rx (literal (expand-file-name find-function-C-source-directory)))))
+               source-directory))
 
 ;;;; Extensions: ‘beginend’
 (use-package beginend
