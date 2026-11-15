@@ -1506,6 +1506,10 @@ Meant to be added to ‘completion-list-mode-hook’."
           vundo-popup-time 4.0))
 
 ;;;; Extensions: ‘magit’
+(defcustom a-t/conventional-commit-types '("feat" "fix" "docs" "style" "refactor" "perf"
+                                           "test" "build" "ci" "cd" "chore" "revert")
+  "List of conventional commit types.")
+
 (use-package magit
   :ensure t
   :init
@@ -1514,11 +1518,106 @@ Meant to be added to ‘completion-list-mode-hook’."
   (magit-format-file-function (if a-t/use-icons
                                   #'magit-format-file-nerd-icons
                                 #'magit-format-file-default))
-  (magit-diff-use-indicator-faces t))
+  (magit-diff-use-indicator-faces t)
+
+  :config
+  (defun a-t/magit-highlight-conventional-commits ()
+    "Highlight conventional commit types and scopes."
+
+    ;; FIXME: factor out this regexp search? It’s reused almost identically in the
+    ;; sentinel defined by ‘my/find-conventional-commit-scopes’
+    (while (re-search-forward
+            (rx (seq
+                 (group-n 1
+                   (regexp (eval (regexp-opt a-t/conventional-commit-types 'symbols))))
+                 (group-n 2
+                   (zero-or-one
+                    (seq
+                     (literal "(")
+                     ;; FIXME: use ‘my/get-commit-scopes’
+                     (group-n 3 (one-or-more (not (any ")")))))
+                    (literal ")")))
+                 (zero-or-one (literal "!"))
+                 (literal ":")))
+            nil t)
+      (put-text-property (match-beginning 1)
+                         (match-end 1)
+                         'font-lock-face 'git-commit-ts-type-face)
+
+      (when-let* ((beg (match-beginning 3)))
+        (put-text-property beg
+                           (match-end 3)
+                           'font-lock-face 'git-commit-ts-scope-face))))
+
+  (add-hook 'magit-log-wash-summary-hook #'a-t/magit-highlight-conventional-commits))
 
 (use-package forge
   :ensure t
   :after magit)
+
+;; From https://j-e-s-s-e.com/blog/add-conventional-commits-with-scopes-to-your-magit-commit-messages
+(with-eval-after-load 'git-commit
+  (defun my/find-conventional-commit-scopes ()
+    "Refresh commit scope cache for the current project async."
+    (when-let* ((root (or (magit-toplevel)
+                          (when-let* ((project (project-current)))
+                            (project-root project))
+                          default-directory))
+                (cache-dir (expand-file-name ".cache" root))
+                (cache-file (expand-file-name "commit-scopes.txt" cache-dir)))
+      (let ((existing (gethash root my/commit-scope-processes)))
+        (unless (and existing (process-live-p existing))
+          (unless (file-exists-p cache-dir)
+            (make-directory cache-dir t))
+          (let* ((buf (generate-new-buffer " *commit-scope-refresh*"))
+                 (proc (make-process
+                        :name "commit-scope-refresh"
+                        :buffer buf
+                        :command (list "git" "--no-pager" "-C" root "log" "--pretty=format:%s" "-n" "500")
+                        :sentinel (lambda (proc _event)
+                                    (when (eq (process-status proc) 'exit)
+                                      (with-current-buffer (process-buffer proc)
+                                        (goto-char (point-min))
+                                        (let (scopes)
+                                          (while (re-search-forward
+                                                  "\\(?:feat\\|fix\\|docs\\|style\\|refactor\\|perf\\|test\\|build\\|ci\\|cd\\|chore\\|revert\\)(\\([^)]+\\))"
+                                                  nil t)
+                                            (dolist (s (split-string (match-string 1) "," t "[ \t]+"))
+                                              (push (string-trim s) scopes)))
+                                          (write-region
+                                           (mapconcat #'identity (delete-dups scopes) "\n")
+                                           nil cache-file nil 'silent)))
+                                      (kill-buffer (process-buffer proc)))))))
+            (puthash root proc my/commit-scope-processes))))))
+
+  (defvar my/commit-scope-processes (make-hash-table :test 'equal)
+    "Map of project root -> active commit-scope-refresh process.")
+
+  (defun my/get-commit-scopes ()
+    "Return cached scopes, triggering a background refresh for next time."
+    (let* ((root (or (magit-toplevel)
+                     (when-let* ((project (project-current)))
+                       (project-root project))
+                     default-directory))
+           (cache-file (expand-file-name ".cache/commit-scopes.txt" root)))
+      (my/find-conventional-commit-scopes)
+      (when (file-exists-p cache-file)
+        (with-temp-buffer
+          (insert-file-contents cache-file)
+          (split-string (buffer-string) "\n" t)))))
+
+  (defun my/conventional-commit-prompt ()
+    "Prompt for conventional commit type and scope."
+    (if (y-or-n-p "Use conventional commit format? ")
+        (let* ((type (completing-read "Commit type: " a-t/conventional-commit-types nil t))
+               (scopes (my/get-commit-scopes))
+               (scope (completing-read "Scope (optional): " scopes nil nil)))
+          (insert type
+                  (if (string-empty-p scope) "" (concat "(" scope ")"))
+                  ": \n")
+          (backward-char))))
+
+  (add-hook 'git-commit-setup-hook #'my/conventional-commit-prompt))
 
 ;;;; Extensions: ‘git-commit-ts-mode’
 (use-package git-commit-ts-mode
