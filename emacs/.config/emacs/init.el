@@ -885,7 +885,7 @@
 
   (defun a-t/jinx-skip-path-p (start)
     "Skip if the preceding text forms an absolute path.
-    Meant to be used in jinx--predicates to skip file paths."
+    Meant to be used in ‘jinx--predicates’ to skip file paths."
     (save-excursion
       (goto-char start)
       (thing-at-point-file-at-point)))
@@ -895,7 +895,7 @@
   (defun a-t/jinx-skip-package-p (word-start)
     "Skip if the word at point is an installed package name.
     Handles hyphenated package names in emacs-lisp-mode.
-    Meant to be used in jinx--predicates."
+    Meant to be used in ‘jinx--predicates.’"
     (save-excursion
       (goto-char word-start)
       (let ((start-pos (point)))
@@ -905,7 +905,18 @@
           (when (and pkg (assq pkg package-alist))
             (point))))))
 
-  (push #'a-t/jinx-skip-package-p jinx--predicates))
+  (push #'a-t/jinx-skip-package-p jinx--predicates)
+
+  (defun a-t/jinx-skip-angle-bracketed-p (word-start)
+    "Skip words enclosed in angle brackets, e.g. C/C++ library names.
+Meant to be used in ‘jinx--predicates’."
+    (save-excursion
+      (goto-char word-start)
+      (skip-chars-forward "^[:space:]<>")
+      (and (eq (char-before word-start) ?<)
+           (eq (char-after) ?>))))
+
+  (push #'a-t/jinx-skip-angle-bracketed-p jinx--predicates))
 
 ;;;; Extensions: ‘abbrevs’
 (use-package abbrev ; Builtin, used to automatically correct common misspellings
