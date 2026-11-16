@@ -1638,7 +1638,10 @@ Meant to be added to ‘completion-list-mode-hook’."
 (use-package git-commit-ts-mode
   :ensure t
   :custom
-  (git-commit-major-mode 'git-commit-ts-mode))
+  (git-commit-major-mode 'git-commit-ts-mode)
+  :config
+  ;; Why is it prog-mode to begin with?
+  (derived-mode-set-parent 'git-commit-ts-mode 'text-mode))
 
 ;;;; Extensions: ‘expand-region’
 (use-package expand-region
