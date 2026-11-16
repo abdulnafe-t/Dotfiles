@@ -14,7 +14,11 @@
     "Face for dummy articles in the gnus summary buffer.")
 
   (defface a-t-dir-face `((t (:foreground ,cursor)))
-    "Face for directories."))
+    "Face for directories.")
+
+  (defface a-t-git-subject-prefix
+    `((t (:foreground ,err :weight bold :inherit error)))
+    "Face for conventional commit prefixes, such as \"fixup!\" or \"amend!\"."))
 
 (setq gnus-face-1 'a-t-date
       gnus-face-2 'a-t-author
@@ -43,7 +47,7 @@
                     :language 'gitcommit
                     :feature 'prefix
                     :override t
-                    '((subject (subject_prefix) @error))))
+                    '((subject (subject_prefix) @a-t-git-subject-prefix))))
             (treesit-font-lock-recompute-features)))
 
 (defun a-t/set-custom-faces ()
@@ -164,7 +168,7 @@
     (set-face-attribute 'git-commit-ts-scope-face               nil :inherit 'font-lock-function-name-face))
 
   (with-eval-after-load 'magit
-    (set-face-attribute 'magit-keyword-squash nil :foreground (face-foreground 'error))))
+    (set-face-attribute 'magit-keyword-squash nil :foreground (face-foreground 'a-t-git-subject-prefix))))
 
 (if (daemonp)
     (add-hook 'after-make-frame-functions
