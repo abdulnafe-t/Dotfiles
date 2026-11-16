@@ -160,12 +160,17 @@
     (set-face-attribute 'nerd-icons-completion-dir-face nil :foreground (face-foreground 'a-t-dir-face)))
 
   (with-eval-after-load 'git-commit-ts-mode
-    (set-face-attribute 'git-commit-summary                     nil :inherit 'bold :foreground (face-foreground 'default))
-    (set-face-attribute 'git-commit-ts-title-face               nil :inherit 'git-commit-summary)
-    (set-face-attribute 'git-commit-ts-prefix-face              nil :inherit nil :foreground (face-foreground 'default))
-    (set-face-attribute 'git-commit-ts-change-face              nil :inherit 'font-lock-comment-face)
-    (set-face-attribute 'git-commit-ts-punctuation-special-face nil :inherit 'error)
-    (set-face-attribute 'git-commit-ts-scope-face               nil :inherit 'font-lock-function-name-face))
+    (modus-themes-with-colors
+      (set-face-attribute 'git-commit-summary                     nil :inherit 'bold :foreground (face-foreground 'default))
+      (set-face-attribute 'git-commit-nonempty-second-line        nil :weight 'bold)
+      (set-face-attribute 'git-commit-overlong-summary            nil :weight 'bold :foreground (face-foreground 'font-lock-warning-face))
+
+      (set-face-attribute 'git-commit-ts-title-face               nil :inherit 'git-commit-summary)
+      (set-face-attribute 'git-commit-ts-prefix-face              nil :inherit nil :foreground (face-foreground 'default))
+      (set-face-attribute 'git-commit-ts-change-face              nil :inherit 'font-lock-comment-face)
+      (set-face-attribute 'git-commit-ts-punctuation-special-face nil :inherit 'error)
+      (set-face-attribute 'git-commit-ts-scope-face               nil :slant 'normal :inherit 'font-lock-doc-face)
+      (set-face-attribute 'git-commit-ts-type-face                nil :foreground gold :weight 'bold)))
 
   (with-eval-after-load 'magit
     (set-face-attribute 'magit-keyword-squash nil :foreground (face-foreground 'a-t-git-subject-prefix))))
