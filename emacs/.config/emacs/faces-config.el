@@ -35,7 +35,11 @@
 
 (add-hook 'prog-mode-hook
           (lambda()
-            (when (treesit-parser-list) ; When the current buffer is a treesitter buffer
+            (when (and
+                   ;; When the current buffer is a treesitter buffer
+                   (treesit-parser-list)
+                   ;; And we haven’t done this already
+                   (not (memq 'function (nth 2 treesit-font-lock-feature-list))))
               (push 'function
                     (nth 2 treesit-font-lock-feature-list)) ; third entry
               (treesit-font-lock-recompute-features))))
