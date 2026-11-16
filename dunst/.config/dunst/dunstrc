@@ -354,12 +354,12 @@
 [urgency_normal]
     background = "#0D0E1C"
     foreground = "#ffffff"
-    frame_color = "#00aa5e"
+    frame_color = "#5f9f6f"
     timeout = 10
     override_pause_level = 30
     # Icon for notifications with normal urgency
     default_icon = dialog-information
-    highlight = "#00aa5e"
+    highlight = "#5f9f6f"
 
 [urgency_critical]
     background = "#000000"
