@@ -1556,14 +1556,9 @@ Meant to be added to ‘completion-list-mode-hook’."
                            (match-end 3)
                            'font-lock-face 'git-commit-ts-scope-face))))
 
-  (add-hook 'magit-log-wash-summary-hook #'a-t/magit-highlight-conventional-commits))
+  (add-hook 'magit-log-wash-summary-hook #'a-t/magit-highlight-conventional-commits)
 
-(use-package forge
-  :ensure t
-  :after magit)
-
-;; From https://j-e-s-s-e.com/blog/add-conventional-commits-with-scopes-to-your-magit-commit-messages
-(with-eval-after-load 'git-commit
+  ;; From https://j-e-s-s-e.com/blog/add-conventional-commits-with-scopes-to-your-magit-commit-messages
   (defun my/find-conventional-commit-scopes ()
     "Refresh commit scope cache for the current project async."
     (when-let* ((root (or (magit-toplevel)
@@ -1633,6 +1628,10 @@ Meant to be added to ‘completion-list-mode-hook’."
           (backward-char))))
 
   (add-hook 'git-commit-setup-hook #'my/conventional-commit-prompt))
+
+(use-package forge
+  :ensure t
+  :after magit)
 
 ;;;; Extensions: ‘git-commit-ts-mode’
 (use-package git-commit-ts-mode
