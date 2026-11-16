@@ -1205,6 +1205,13 @@ Meant to be added to ‘completion-list-mode-hook’."
   :config
   (setf (cdr (assq 'symbol-help nerd-icons-completion-category-icons))
         '(nerd-icons-codicon "nf-cod-arrow_small_right"  nerd-icons-silver))
+
+  (add-to-list 'nerd-icons-completion-category-icons
+               '(commit_scope . (nerd-icons-codicon "nf-cod-surround_with" git-commit-ts-scope-face)))
+
+  (add-to-list 'nerd-icons-completion-category-icons
+               '(commit_type . (nerd-icons-codicon "nf-cod-symbol_keyword" git-commit-ts-type-face)))
+
   :hook
   (marginalia-mode . nerd-icons-completion-marginalia-setup))
 
@@ -1609,9 +1616,17 @@ Meant to be added to ‘completion-list-mode-hook’."
   (defun my/conventional-commit-prompt ()
     "Prompt for conventional commit type and scope."
     (if (y-or-n-p "Use conventional commit format? ")
-        (let* ((type (completing-read "Commit type: " a-t/conventional-commit-types nil t))
+        (let* ((type (completing-read
+                      "Commit type: "
+                      (completion-table-with-metadata a-t/conventional-commit-types
+                                                      '((category . commit_type)))
+                      nil t))
                (scopes (my/get-commit-scopes))
-               (scope (completing-read "Scope (optional): " scopes nil nil)))
+               (scope (completing-read
+                       "Scope (optional): "
+                       (completion-table-with-metadata scopes
+                                                       '((category . commit_scope)))
+                       nil nil)))
           (insert type
                   (if (string-empty-p scope) "" (concat "(" scope ")"))
                   ": \n")
