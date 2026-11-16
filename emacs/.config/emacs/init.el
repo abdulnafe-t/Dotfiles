@@ -1582,7 +1582,11 @@ Meant to be added to ‘completion-list-mode-hook’."
                                         (goto-char (point-min))
                                         (let (scopes)
                                           (while (re-search-forward
-                                                  "\\(?:feat\\|fix\\|docs\\|style\\|refactor\\|perf\\|test\\|build\\|ci\\|cd\\|chore\\|revert\\)(\\([^)]+\\))"
+                                                  (rx (seq (regexp (eval (regexp-opt a-t/conventional-commit-types 'symbols)))
+                                                           "("
+                                                           (group-n 1
+                                                            (one-or-more (not (any ")"))))
+                                                           ")"))
                                                   nil t)
                                             (dolist (s (split-string (match-string 1) "," t "[ \t]+"))
                                               (push (string-trim s) scopes)))
