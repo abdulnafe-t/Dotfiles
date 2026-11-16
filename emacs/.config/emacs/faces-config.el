@@ -79,8 +79,10 @@
     (set-face-attribute 'vc-edited-state nil :inherit 'variable-pitch :slant 'italic)
     (set-face-attribute 'vc-locked-state nil :inherit 'variable-pitch :slant 'normal)
 
-    (set-face-attribute 'font-lock-variable-use-face nil  :foreground fg-main)
-    (set-face-attribute 'font-lock-property-name-face nil :foreground fg-alt))
+    (set-face-attribute 'font-lock-variable-name-face nil :foreground yellow-warmer)
+    (set-face-attribute 'font-lock-variable-use-face  nil :foreground fg-main)
+    (set-face-attribute 'font-lock-property-name-face nil :foreground fg-alt)
+    (set-face-attribute 'font-lock-property-use-face  nil :foreground gold))
 
   (with-eval-after-load 'page-break-lines
     (set-fontset-font "fontset-default"
