@@ -86,4 +86,11 @@ AllowShortCompoundRequirementOnASingleLine: false
 
 BreakBeforeConceptDeclarations: Always
 
+BreakBinaryOperations:
+  Default: Never
+  PerOperator:
+    - Operators: ['|']
+      Style: OnePerLine
+BreakBeforeBinaryOperators: NonAssignment
+
 KeepFormFeed: true
