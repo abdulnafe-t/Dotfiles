@@ -36,6 +36,16 @@
                     (nth 2 treesit-font-lock-feature-list)) ; third entry
               (treesit-font-lock-recompute-features))))
 
+(add-hook 'git-commit-ts-mode-hook
+          (lambda ()
+            (nconc treesit-font-lock-settings
+                   (treesit-font-lock-rules
+                    :language 'gitcommit
+                    :feature 'prefix
+                    :override t
+                    '((subject (subject_prefix) @error))))
+            (treesit-font-lock-recompute-features)))
+
 (defun a-t/set-custom-faces ()
 
   (set-face-attribute 'default nil :height 120 :family "GeistMono Nerd Font Mono")
