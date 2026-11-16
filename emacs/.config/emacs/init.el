@@ -905,7 +905,7 @@
         (skip-chars-forward "a-zA-Z0-9-")
         (let* ((potential-name (downcase (buffer-substring-no-properties start-pos (point))))
                (pkg (intern-soft potential-name)))
-          (when (and pkg (assq pkg package-alist))
+          (when (and pkg (featurep pkg))
             (point))))))
 
   (push #'a-t/jinx-skip-package-p jinx--predicates)
