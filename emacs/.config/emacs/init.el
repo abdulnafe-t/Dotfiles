@@ -518,7 +518,7 @@
 ;;;; Extensions: ‘xref’
 (use-package xref ; Builtin
   :custom
-  (xref-search-program-alist (if (executable-find "rg") 'ripgrep 'grep)))
+  (xref-search-program (if (executable-find "rg") 'ripgrep 'grep)))
 
 ;;;; Extensions: ‘yasnippet’.
 ;; Required to get proper auto-completion (e.g. for () after function names) with eglot &
