@@ -321,7 +321,6 @@
   (a-t/mode-line-setup 1)
   :custom
   (mode-line-collapse-minor-modes '(not flymake-mode))
-  (mode-line-collapse-minor-modes-to (if a-t/use-icons " " " ..."))
   (mode-line-modes-delimiters nil)
   (mode-line-compact 'long))
 
@@ -408,8 +407,7 @@
   :config
   (push 'kill-visual-line pulsar-pulse-functions)
   (push 'minibuffer-complete-and-exit pulsar-pulse-functions)
-  (push 'find-function-on-key pulsar-pulse-functions)
-  (setq pulsar-tty-color season-dim))
+  (push 'find-function-on-key pulsar-pulse-functions))
 
 ;;;; Style: ‘shr’
 (use-package shr ; Builtin
@@ -1532,9 +1530,6 @@ Meant to be added to ‘completion-list-mode-hook’."
   :init
   :custom
   (vc-follow-symlinks t)
-  (magit-format-file-function (if a-t/use-icons
-                                  #'magit-format-file-nerd-icons
-                                #'magit-format-file-default))
   (magit-diff-use-indicator-faces t)
 
   :config
