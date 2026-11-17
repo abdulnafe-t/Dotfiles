@@ -286,6 +286,7 @@
   :init
   (electric-pair-mode 1)
   (electric-quote-mode 1)
+  (electric-indent-mode 1)
   :custom
   (electric-quote-comment t)
   (electric-quote-string t))
@@ -644,7 +645,7 @@
          (setopt c-ts-indent-offset 6)
          (setq-local compile-command "cmake -S .. -B ../build && cmake --build ../build"
                      electric-indent-inhibit t)
-         (electric-indent-mode -1)
+         (electric-indent-local-mode -1)
          (keymap-set c-ts-base-mode-map "C-c C-c" #'compile)
          (keymap-set c-ts-base-mode-map "C-c c" #'compile)))
 
