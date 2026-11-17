@@ -344,37 +344,26 @@
   (modus-themes-prompts '(ultrabold))
   (modus-themes-to-toggle `(,season-dark-theme ,season-light-theme))
 
-  (ef-dark-palette-overrides
-   `((string red-faint)
-     (comment fg-dim)
+  (modus-themes-common-palette-overrides
+   `((comment fg-dim)
+     (cursor ,season-bright)
      (bg-hover nil)
-     (bg-mode-line-active ,season-dim)
-     (cursor ,season-bright)))
+     (string red-faint)))
 
   (ef-night-palette-overrides
    `((bg-main "#000000")
-     (string red-faint)
-     (comment fg-dim)
-     (bg-hover nil)
-     (cursor ,season-bright)))
+     (bg-mode-line-active ,season-dim)))
 
   (ef-melissa-dark-palette-overrides
    `((bg-main "#000000")
-     (string red-faint)
-     (comment fg-dim)
-     (bg-hover nil)
-     (cursor ,season-bright)))
+     (bg-mode-line-active ,season-dim)))
 
   (ef-melissa-light-palette-overrides
    `((bg-main "#ffffff")
-     (bg-hover nil)
      (cursor ,season-dim)))
 
   (ef-autumn-palette-overrides
    `((bg-main "#000000")
-     (comment fg-dim)
-     (bg-hover nil)
-     (cursor ,season-bright)
      (info green-warmer)
      (fg-completion-match-0 green-faint)
      (warning yellow-warmer)
@@ -385,9 +374,7 @@
 
   (ef-day-palette-overrides
    `((bg-main "#ffffff")
-     (comment fg-dim)
-     (bg-hover nil)
-     (cursor ,season-bright)))
+     (cursor ,season-dim)))
 
   :config
   (modus-themes-load-theme season-dark-theme))
