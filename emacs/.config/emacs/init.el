@@ -373,7 +373,12 @@
      (bg-hover nil)
      (cursor ,season-bright)
      (info green-warmer)
-     (fg-completion-match-0 green-faint)))
+     (fg-completion-match-0 green-faint)
+     (warning yellow-warmer)
+     (underline-warning warning)
+     (underline-note fg-prominent-note)
+     (fnname-call olive)
+     (fnname green-cooler)))
 
   (ef-day-palette-overrides
    `((bg-main "#ffffff")
@@ -591,7 +596,7 @@
   (eglot-extend-to-xref t)
   (eglot-sync-connect nil)
   (eglot-code-action-indications '(margin))
-  (eglot-semantic-token-types '("macro" "property" "parameter" "enumMember"))
+  (eglot-semantic-token-types '("macro" "property" "parameter" "enumMember" "class"))
   (eglot-semantic-token-modifiers '("static"))
   (eglot-mode-line-format
    '(("󱉟 "

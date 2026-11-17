@@ -36,9 +36,9 @@
 (add-hook 'prog-mode-hook
           (lambda()
             (when (and
-                   ;; When the current buffer is a treesitter buffer
+                   ;; When the current buffer is a treesitter buffer...
                    (treesit-parser-list)
-                   ;; And we haven’t done this already
+                   ;; ... and we haven’t done this already
                    (not (memq 'function (nth 2 treesit-font-lock-feature-list))))
               (push 'function
                     (nth 2 treesit-font-lock-feature-list)) ; third entry
@@ -83,10 +83,8 @@
     (set-face-attribute 'vc-edited-state nil :inherit 'variable-pitch :slant 'italic)
     (set-face-attribute 'vc-locked-state nil :inherit 'variable-pitch :slant 'normal)
 
-    (set-face-attribute 'font-lock-variable-name-face nil :foreground yellow-warmer)
-    (set-face-attribute 'font-lock-variable-use-face  nil :foreground fg-main)
-    (set-face-attribute 'font-lock-property-name-face nil :foreground fg-alt)
-    (set-face-attribute 'font-lock-property-use-face  nil :foreground gold))
+    (set-face-attribute 'font-lock-property-use-face  nil :foreground fg-alt)
+    (set-face-attribute 'font-lock-variable-use-face  nil :foreground fg-main))
 
   (with-eval-after-load 'page-break-lines
     (set-fontset-font "fontset-default"
@@ -110,11 +108,12 @@
 
   (with-eval-after-load 'eglot
     (modus-themes-with-colors
-      (set-face-attribute 'eglot-mode-line                 nil :weight 'regular :foreground 'unspecified)
-      (set-face-attribute 'eglot-semantic-macro            nil :weight 'bold :foreground fg-alt)
-      (set-face-attribute 'eglot-semantic-parameter        nil :inherit 'font-lock-variable-name-face)
-      (set-face-attribute 'eglot-semantic-static           nil :slant 'italic :weight 'normal :foreground 'unspecified :inherit nil)
-      (set-face-attribute 'eglot-highlight-symbol-face     nil :underline nil :weight 'extra-bold :inherit nil)))
+      (set-face-attribute 'eglot-mode-line                       nil :weight 'regular :foreground 'unspecified)
+      (set-face-attribute 'eglot-semantic-macro                  nil :weight 'bold :foreground fg-alt)
+      (set-face-attribute 'eglot-semantic-static                 nil :slant 'italic :weight 'normal :foreground 'unspecified :inherit nil)
+      (set-face-attribute 'eglot-semantic-parameter              nil :foreground blue-faint)
+      (set-face-attribute 'eglot-highlight-symbol-face           nil :underline nil :weight 'extra-bold :inherit nil)
+      (set-face-attribute 'eglot-diagnostic-tag-unnecessary-face nil :underline `(:style wave :color ,(face-foreground 'font-lock-warning-face)))))
 
   (with-eval-after-load 'org
     (set-face-attribute 'org-link                  nil :foreground "royal blue" :underline t)
@@ -142,10 +141,6 @@
   (with-eval-after-load 'apropos
     (modus-themes-with-colors
       (set-face-attribute 'apropos-keybinding nil :foreground keybind :underline nil :inherit '(bold modus-themes-fixed-pitch))))
-
-  (with-eval-after-load 'flymake
-    (set-face-attribute 'flymake-note    nil :underline '(:style wave :color "#0faa26"))
-    (set-face-attribute 'flymake-warning nil :underline '(:style wave :color "#bf9032")))
 
   (with-eval-after-load 'gnus-art
     (set-face-attribute 'gnus-header-from    nil :foreground (face-foreground 'a-t-author))
