@@ -335,14 +335,15 @@
   (ef-themes-take-over-modus-themes-mode)
 
   :bind
-  (("<f5>" . a-t/toggle-dark-modus-theme)
-   ("C-<f5>" . modus-themes-select))
+  (("<f5>" . ef-themes-toggle)
+   ("C-<f5>" . ef-themes-select))
 
   :custom
   (modus-themes-mixed-fonts t)
   (modus-themes-bold-constructs t)
   (modus-themes-italic-constructs t)
   (modus-themes-prompts '(ultrabold))
+  (modus-themes-to-toggle `(,season-dark-theme ,season-light-theme))
 
   (ef-dark-palette-overrides
    `((string red-faint)
@@ -390,28 +391,6 @@
      (cursor ,season-bright)))
 
   :config
-
-  (defun a-t/toggle-dark-modus-theme ()
-    (interactive)
-    (let ((dark-to-light-p (eq (modus-themes-get-current-theme) season-dark-theme)))
-
-      (if dark-to-light-p
-          (progn
-            (modus-themes-load-theme season-light-theme)
-            (setopt pulsar-tty-color season-bright))
-        (progn
-          (modus-themes-load-theme season-dark-theme)
-          (setopt pulsar-tty-color season-dim)))
-
-      (unless (display-graphic-p)
-        (call-process "killall" nil nil nil
-                      (if dark-to-light-p
-                          "-USR2"
-                        "-USR1")
-                      "foot"))
-
-      (a-t/set-custom-faces)))
-
   (modus-themes-load-theme season-dark-theme))
 
 ;;;; Style: ‘pulsar’
@@ -867,8 +846,7 @@
   (ibuffer-display-summary nil)
   (ibuffer-show-empty-filter-groups nil)
   (ibuffer-old-time 4)
-  (ibuffer-human-readable-size t)
-  (ibuffer-filter-group-name-face 'font-lock-builtin-face))
+  (ibuffer-human-readable-size t))
 
 ;;;; Extensions: ‘ibuffer-vc’
 (use-package ibuffer-vc

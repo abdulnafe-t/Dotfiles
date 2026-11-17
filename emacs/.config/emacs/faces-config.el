@@ -174,7 +174,17 @@
       (set-face-attribute 'git-commit-ts-type-face                nil :foreground gold :weight 'bold)))
 
   (with-eval-after-load 'magit
-    (set-face-attribute 'magit-keyword-squash nil :foreground (face-foreground 'a-t-git-subject-prefix))))
+    (set-face-attribute 'magit-keyword-squash nil :foreground (face-foreground 'a-t-git-subject-prefix)))
+
+  (with-eval-after-load 'pulsar
+    (setopt pulsar-tty-color (if (eq frame-background-mode 'dark)
+                                 season-dim
+                               season-bright)))
+
+  (with-eval-after-load 'ibuffer
+    (setopt ibuffer-filter-group-name-face 'font-lock-builtin-face)))
+
+(add-hook 'modus-themes-after-load-theme-hook #'a-t/set-custom-faces)
 
 (if (daemonp)
     (add-hook 'after-make-frame-functions
