@@ -113,8 +113,6 @@ variable."
                                           center-constructs-width)
                                        2)))))))
 
-;;(seq-take rest-beg (seq-position rest-beg 'mode-line-format-right-align))
-
 (defvar mode-line-format-center '(:eval (mode-line--format-center))
   "Mode line construct to center all following constructs.
 
