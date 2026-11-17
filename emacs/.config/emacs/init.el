@@ -870,6 +870,12 @@
   (ibuffer-human-readable-size t)
   (ibuffer-filter-group-name-face 'font-lock-builtin-face))
 
+;;;; Extensions: ‘ibuffer-vc’
+(use-package ibuffer-vc
+  :ensure t
+  :after ibuffer
+  :hook
+  (ibuffer-mode . ibuffer-vc-set-filter-groups-by-vc-root))
 
 ;;;; Extensions: ‘jinx’
 (use-package jinx
