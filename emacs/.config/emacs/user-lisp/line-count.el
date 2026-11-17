@@ -51,7 +51,7 @@
                                            fill-column))))
   "Mode line construct used by ‘line-count-mode’.")
 
-(put 'mode-line-total-lines-indicator 'risky-local-variable t)
+(put 'line-count-mode-line-indicator 'risky-local-variable t)
 
 ;;;###autoload
 (define-minor-mode line-count-mode
