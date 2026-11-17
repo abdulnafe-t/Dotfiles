@@ -584,9 +584,6 @@
                 '(:ty (:completions (:completeFunctionParentheses t)
                                     :showSyntaxErrors :json-false)))
 
-  (add-to-list 'eglot-ignored-server-capabilities :inlayHintProvider)
-  (add-to-list 'eglot-ignored-server-capabilities :documentHighlightProvider)
-
   (when-let* ((entry (assq 'eglot--managed-mode mode-line-misc-info))
               (fmt (cadr entry)))
     (setcar fmt " ") ; Remove "["
