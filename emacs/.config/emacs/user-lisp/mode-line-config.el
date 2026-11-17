@@ -47,7 +47,7 @@ BACKEND is the backend to check for version control. Defaults to
   (when (and file
              (vc-registered file))
     (let* ((state (vc-state file))
-           (backend (or (symbol-name backend) "Git"))
+           (backend (if backend (symbol-name backend) "Git"))
            (face (cond ((eq state 'up-to-date) 'vc-up-to-date-state)
                        ((stringp state) 'vc-locked-state)
                        ((eq state 'added) 'vc-locally-added-state)
