@@ -852,8 +852,24 @@
   :custom
   (diredfl-ignore-compressed-flag nil))
 
-;;;; Extensions: ‘jinx’
+;;;; ‘Ibuffer’
+(use-package ibuffer
+  :bind
+  (([remap list-buffers] . ibuffer)
+   :map ibuffer-mode-map
+   ([remap next-line] . ibuffer-forward-line)
+   ([remap previous-line] . ibuffer-backward-line))
+  :hook
+  (ibuffer-mode . ibuffer-auto-mode)
+  :custom
+  (ibuffer-display-summary nil)
+  (ibuffer-show-empty-filter-groups nil)
+  (ibuffer-old-time 4)
+  (ibuffer-human-readable-size t)
+  (ibuffer-filter-group-name-face 'font-lock-builtin-face))
 
+
+;;;; Extensions: ‘jinx’
 (use-package jinx
   :ensure t
   :demand t
