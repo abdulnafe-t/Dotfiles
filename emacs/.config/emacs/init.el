@@ -299,10 +299,12 @@
       (progn
         (nerd-icons-completion-mode 1)
         (nerd-icons-grep-mode 1)
+        (nerd-icons-ibuffer-mode 1)
         (setopt mode-line-collapse-minor-modes-to " ")
         (setopt magit-format-file-function #'magit-format-file-nerd-icons))
     (nerd-icons-completion-mode -1)
     (nerd-icons-grep-mode -1)
+    (nerd-icons-ibuffer-mode -1)
     (setopt mode-line-collapse-minor-modes-to " ...")
     (setopt magit-format-file-function #'magit-format-file-default)))
 
@@ -1239,6 +1241,11 @@ Meant to be added to ‘completion-list-mode-hook’."
   :after (nerd-icons grep)
   :init
   (nerd-icons-grep-mode))
+
+(use-package nerd-icons-ibuffer
+  :ensure t
+  :after (ibuffer nerd-icons)
+  :hook ibuffer-mode)
 
 ;;;; Extensions: ‘avy’
 (use-package avy
