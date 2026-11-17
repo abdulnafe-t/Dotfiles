@@ -114,8 +114,7 @@
       (set-face-attribute 'eglot-diagnostic-tag-unnecessary-face nil :underline `(:style wave :color ,(face-foreground 'font-lock-warning-face))))
 
     (with-eval-after-load 'org
-      (set-face-attribute 'org-link                  nil :foreground "royal blue" :underline t)
-      (set-face-attribute 'org-document-info         nil :foreground "dark orange")
+      (set-face-attribute 'org-document-info         nil :foreground rust)
       (set-face-attribute 'org-block                 nil :inherit 'fixed-pitch)
       (set-face-attribute 'org-code                  nil :inherit '(shadow fixed-pitch))
       (set-face-attribute 'org-document-info-keyword nil :inherit '(shadow fixed-pitch))
@@ -127,14 +126,12 @@
       (set-face-attribute 'org-meta-line             nil :inherit '(font-lock-comment-face fixed-pitch))
       (set-face-attribute 'org-property-value        nil :inherit 'fixed-pitch)
       (set-face-attribute 'org-special-keyword       nil :inherit '(font-lock-comment-face fixed-pitch))
-      (set-face-attribute 'org-table                 nil :inherit 'fixed-pitch :foreground (if (eq (frame-parameter nil 'background-mode) 'light)
-                                                                                               "#3c534a"
-                                                                                             "#83a598"))
+      (set-face-attribute 'org-table                 nil :inherit 'fixed-pitch :foreground green-faint)
       (set-face-attribute 'org-tag                   nil :inherit '(shadow fixed-pitch) :weight 'bold :height 0.8)
       (set-face-attribute 'org-verbatim              nil :inherit '(shadow fixed-pitch)))
 
     (with-eval-after-load 'olivetti
-      (set-face-attribute 'olivetti-fringe nil :background "gray50"))
+      (set-face-attribute 'olivetti-fringe nil :background border))
 
     (with-eval-after-load 'apropos
       (set-face-attribute 'apropos-keybinding nil :foreground keybind :underline nil :inherit '(bold modus-themes-fixed-pitch)))
