@@ -9,7 +9,7 @@
                              (setq-local cursor-type 'bar)))
 
   (elfeed-search-mode-hook . (lambda()
-                               (setq bidi-paragraph-direction 'left-to-right)))
+                               (setq-local bidi-paragraph-direction 'left-to-right)))
 
   :config
 
