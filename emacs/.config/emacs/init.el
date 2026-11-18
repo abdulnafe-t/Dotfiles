@@ -606,8 +606,17 @@
   (defun a-t/c-config ():
          "Set custom C/C++ options."
          (setopt c-ts-indent-offset 6)
-         (setq-local compile-command "cmake -S .. -B ../build && cmake --build ../build"
-                     electric-indent-inhibit t)
+         (setq-local
+          compile-command (cond
+                           ((file-exists-p (expand-file-name "CMakeLists.txt" default-directory))
+                            "cmake -S . -B ../build && cmake --build ../build")
+                           ((and
+                             (project-current)
+                             (file-exists-p (expand-file-name "CMakeLists.txt"
+                                                              (project-root (project-current)))))
+                            "cmake -S .. -B ../build && cmake --build ../build")
+                           (t
+                            "cd .. && make")))
          (electric-indent-local-mode -1)
          (keymap-set c-ts-base-mode-map "C-c C-c" #'compile)
          (keymap-set c-ts-base-mode-map "C-c c" #'compile)))
