@@ -808,6 +808,7 @@
                             (seq bol "." (not (any "."))) ;; dot-files
                             (seq "~" eol))))              ;; backup-files
   :config
+  (add-to-list 'dired-omit-extensions ".d")
   (advice-add #'wdired-change-to-wdired-mode
               :after (lambda()
                        (when hl-line-mode
