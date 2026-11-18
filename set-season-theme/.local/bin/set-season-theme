@@ -165,4 +165,6 @@ wallpaper {
 splash = false
 EOF
 
+ps ax | grep -q "[h]yprpaper" && (killall hyprpaper && hyprpaper & disown)
+
 exit 0
