@@ -364,8 +364,6 @@
 
   (ef-autumn-palette-overrides
    `((bg-main "#000000")
-     (info green-warmer)
-     (fg-completion-match-0 green-faint)
      (warning yellow-warmer)
      (underline-warning warning)
      (underline-note fg-prominent-note)
