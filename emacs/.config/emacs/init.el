@@ -636,6 +636,16 @@
 
   (advice-add 'python-shell-send-region :around #'a-t/python-always-send-main))
 
+(use-package make-mode
+  :hook
+  (makefile-mode . a-t/makefile-config)
+  :config
+  (defun a-t/makefile-config ()
+    "Set custom ‘makefile-mode’ options."
+    (setq-local outline-regexp "^# \\(?:=== \\|--- \\)")
+    (setq-local outline-heading-alist '(("# === " . 1) ("# --- " . 2)))
+    (outline-minor-mode)))
+
 ;;;; ‘GDB’
 (use-package gdb-mi ; Builtin
   :ensure t
