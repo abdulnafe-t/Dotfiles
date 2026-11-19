@@ -25,15 +25,17 @@ documentation string before other info."
   (when-let* ((pkg-alist (bound-and-true-p package-alist))
               ;; See ‘package-get-version’.
               (name (replace-regexp-in-string
-                     "-[0-9]\\(?:[0-9.]\\|pre\\|beta\\|alpha\\|snapshot\\)+\\'" "" cand))
+                     "-[0-9]\\(?:[0-9.]\\|pre\\|beta\\|alpha\\|snapshot\\)+\\'"
+                     "" cand))
               (pkg (intern-soft name))
               (desc (or (unless (equal name cand)
-                          (cl-loop with version = (substring cand (1+ (length name)))
-                                   for d in (alist-get pkg pkg-alist)
-                                   if (equal (package-version-join
-                                              (package-desc-version d))
-                                             version)
-                                   return d))
+                          (cl-loop
+                           with version = (substring cand (1+ (length name)))
+                           for d in (alist-get pkg pkg-alist)
+                           if (equal (package-version-join
+                                      (package-desc-version d))
+                                     version)
+                           return d))
                         ;; taken from ‘describe-package-1’
                         (car (alist-get pkg pkg-alist))
                         (if-let* ((built-in (assq pkg package--builtins)))
@@ -74,11 +76,13 @@ documentation string before other info."
 string before other info."
   (when (derived-mode-p 'emacs-lisp-mode)
     ;; Strip until the last whitespace in order to support flat imenu
-    (a-t/marginalia-annotate-symbol (replace-regexp-in-string "\\`.* " "" cand))))
+    (a-t/marginalia-annotate-symbol
+     (replace-regexp-in-string "\\`.* " "" cand))))
 
 (defun a-t/marginalia-annotate-theme (cand)
   "Annotate theme CAND with documentation and path. Don’t display its file."
-  (when-let* ((file (gethash (concat cand "-theme") (marginalia--library-cache))))
+  (when-let* ((file (gethash (concat cand "-theme")
+                             (marginalia--library-cache))))
     (marginalia--fields
      ((marginalia--library-doc file)
       :truncate 1.0 :face 'marginalia-documentation))))
@@ -105,5 +109,7 @@ string before other info."
 
 (dolist (type '(function variable package symbol imenu theme buffer bookmark))
   (add-to-list 'marginalia-annotators
-               (list type (intern (concat "a-t/marginalia-annotate-" (symbol-name type)))
+               (list type (intern (concat
+                                   "a-t/marginalia-annotate-"
+                                   (symbol-name type)))
                      'builtin 'none)))

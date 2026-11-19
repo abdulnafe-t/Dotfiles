@@ -61,7 +61,7 @@
   (kill-do-not-save-duplicates t)
 
   ;; General editing settings
-  (fill-column 90)
+  (fill-column 80)
   (emacs-lisp-docstring-fill-column nil)
   (sentence-end-double-space nil)
   (require-final-newline t)
@@ -113,8 +113,8 @@
   (auto-window-vscroll nil)
   (comint-scroll-to-bottom-on-input 'this)
 
-  ;; Display a counter in I-search, showing total number of matches, as well as the
-  ;; current position in them. Taken from Protesilaos Stavrou.
+  ;; Display a counter in I-search, showing total number of matches, as well as
+  ;; the current position in them. Taken from Protesilaos Stavrou.
   (isearch-lazy-count t)
   (lazy-count-prefix-format "(%s/%s) ")
   (lazy-count-suffix-format nil)
@@ -138,8 +138,9 @@
   (redisplay-skip-fontification-on-input t)
 
   ;; Misc.
-  (auto-save-visited-predicate #'(lambda()
-                                   (not (string-match "\\.gpg" buffer-file-name))))
+  (auto-save-visited-predicate
+   #'(lambda()
+       (not (string-match "\\.gpg" buffer-file-name))))
   (uniquify-buffer-name-style 'forward)
   (blink-matching-paren-highlight-offscreen t)
   (show-paren-context-when-offscreen t)
@@ -213,13 +214,12 @@
   (add-hook 'window-size-change-functions #'a-t/toggle-alpha-on-fullscreen)
 
   (defun a-t/modernize-tty ()
-    "Replace window borders and special glyphs with more modern looking alternatives."
+    "Replace special glyphs with more modern looking alternatives."
     (unless (display-graphic-p)
       (let ((display-table (or buffer-display-table
                                standard-display-table)))
-        (set-display-table-slot display-table 'vertical-border ?┃) ; Replace pipe with box
-                                        ; segment
-        (set-display-table-slot display-table 'truncation ? )      ; Replace $ with space
+        (set-display-table-slot display-table 'vertical-border ?┃)
+        (set-display-table-slot display-table 'truncation ? )
         (tty-tip-mode 1))))
 
   (add-hook 'window-configuration-change-hook #'a-t/modernize-tty)
@@ -228,7 +228,8 @@
   (add-hook 'emacs-lisp-mode-hook #'outline-minor-mode)
 
   ;; Programming
-  (add-to-list 'auto-mode-alist '("\\.clang\\(-\\(format\\|tidy\\)\\|d\\)" . conf-mode))
+  (add-to-list 'auto-mode-alist
+               '("\\.clang\\(-\\(format\\|tidy\\)\\|d\\)" . conf-mode))
 
   (add-hook 'compilation-filter-hook 'ansi-color-compilation-filter)
   (add-hook 'shell-mode-hook 'ansi-color-for-comint-mode-on))
@@ -466,8 +467,6 @@
 ;;; Programming
 
 (use-package autoinsert ; Builtin
-  ;; Used to automatically insert header guards & #include macros when a header file has
-  ;; the same name as the current (new) C++ file
   :init
   (auto-insert-mode)
   :custom
@@ -489,7 +488,6 @@
           & "\"\n\n" | -10)))
 
 (use-package flymake ; Builtin
-  ;; Used for syntax checking. Disable its modeling lighter, but keep the error counters
   :custom
   (flymake-mode-line-lighter "")
   :hook
@@ -519,8 +517,8 @@
   (xref-search-program (if (executable-find "rg") 'ripgrep 'grep)))
 
 ;;;; Extensions: ‘yasnippet’.
-;; Required to get proper auto-completion (e.g. for () after function names) with eglot &
-;; clangd
+;; Required to get proper auto-completion (e.g. for () after function names)
+;; with eglot & clangd
 (use-package yasnippet
   :ensure t
   :config
@@ -558,7 +556,8 @@
   (eglot-extend-to-xref t)
   (eglot-sync-connect nil)
   (eglot-code-action-indications '(margin))
-  (eglot-semantic-token-types '("macro" "property" "parameter" "enumMember" "class"))
+  (eglot-semantic-token-types
+   '("macro" "property" "parameter" "enumMember" "class"))
   (eglot-semantic-token-modifiers '("static"))
   (eglot-mode-line-format
    '(("󱉟 "
@@ -605,16 +604,20 @@
          "Set custom C/C++ options."
          (setopt c-ts-indent-offset 6)
          (setq-local
-          compile-command (cond
-                           ((file-exists-p (expand-file-name "CMakeLists.txt" default-directory))
-                            "cmake -S . -B ../build && cmake --build ../build")
-                           ((and
-                             (project-current)
-                             (file-exists-p (expand-file-name "CMakeLists.txt"
-                                                              (project-root (project-current)))))
-                            "cmake -S .. -B ../build && cmake --build ../build")
-                           (t
-                            "cd .. && make")))
+          compile-command
+          (cond
+           ((file-exists-p
+             (expand-file-name "CMakeLists.txt"
+                               default-directory))
+            "cmake -S . -B ../build && cmake --build ../build")
+           ((and
+             (project-current)
+             (file-exists-p
+              (expand-file-name "CMakeLists.txt"
+                                (project-root (project-current)))))
+            "cmake -S .. -B ../build && cmake --build ../build")
+           (t
+            "cd .. && make")))
          (electric-indent-local-mode -1)
          (keymap-set c-ts-base-mode-map "C-c C-c" #'compile)
          (keymap-set c-ts-base-mode-map "C-c c" #'compile)))
@@ -659,9 +662,10 @@
     "Restore source buffers after GDB exits."
     (when (and (derived-mode-p 'prog-mode)
                (eq gud-minor-mode 'gdbmi))
-      (setq-local mode-line-format-center (default-value 'mode-line-format-center)
-                  column-number-mode 1
-                  line-number-mode 1)
+      (setq-local
+       mode-line-format-center (default-value 'mode-line-format-center)
+       column-number-mode 1
+       line-number-mode 1)
       (display-line-numbers-mode -1)
       (line-count-mode 1)))
 
@@ -791,8 +795,6 @@
   (dired-mode . dired-omit-mode)
   (dired-mode . turn-on-gnus-dired-mode)
   :custom
-  ;; Enable long listing in dired, sort directories before other files, use human-readable
-  ;; file sizes (KB, GB, etc), and don't show hidden files (including . and ..).
   (dired-listing-switches "-Agho --group-directories-first")
   (dired-switches-in-mode-line nil)
   (dired-mark-region 'line)
@@ -804,9 +806,10 @@
   (image-dired-external-viewer "xdg-open")
   (dired-movement-style 'cycle-files)
   (dired-kill-when-opening-new-dired-buffer t)
-  (dired-omit-files (rx (or (seq bol (? ".") "#")         ;; emacs autosave files
-                            (seq bol "." (not (any "."))) ;; dot-files
-                            (seq "~" eol))))              ;; backup-files
+  (dired-omit-files (rx
+                     (or (seq bol (? ".") "#")         ;; emacs autosave files
+                         (seq bol "." (not (any "."))) ;; dot-files
+                         (seq "~" eol))))              ;; backup-files
   :config
   (add-to-list 'dired-omit-extensions ".d")
   (advice-add #'wdired-change-to-wdired-mode
@@ -901,7 +904,8 @@
       (goto-char word-start)
       (let ((start-pos (point)))
         (skip-chars-forward "a-zA-Z0-9-")
-        (let* ((potential-name (downcase (buffer-substring-no-properties start-pos (point))))
+        (let* ((potential-name
+                (downcase (buffer-substring-no-properties start-pos (point))))
                (pkg (intern-soft potential-name)))
           (when (and pkg (featurep pkg))
             (point))))))
@@ -934,7 +938,8 @@ Meant to be used in ‘jinx--predicates’."
       (write-abbrev-file)
       (message "Saved %s as an abbreviation for %s" old-word word)))
 
-  (advice-add 'jinx--correct-replace :before #'a-t/jinx-save-correction-as-abbrev))
+  (advice-add 'jinx--correct-replace
+              :before #'a-t/jinx-save-correction-as-abbrev))
 
 ;;;; Extensions: ‘multiple-cursors’
 (use-package multiple-cursors
@@ -964,7 +969,7 @@ Meant to be added to ‘completion-list-mode-hook’."
   (setq-local truncate-lines t))
 
 (defun a-t/sort-history-length-alpha (completions)
-  "Sort COMPLETIONS with history first, then by length, and finally alphabetically."
+  "Sort COMPLETIONS by history, then by length, and finally alphabetically."
   (let ((hist (minibuffer--sort-preprocess-history minibuffer-completion-base)))
     (if (eq minibuffer-history-variable
             (default-value minibuffer-history-variable))
@@ -1016,9 +1021,8 @@ Meant to be added to ‘completion-list-mode-hook’."
   (completion-show-help nil)
   (read-minibuffer-restore-windows nil)
   (read-extended-command-predicate #'command-completion-default-include-p)
-  (minibuffer-prompt-properties '(read-only t
-                                            intangible t
-                                            cursor-intangible t face minibuffer-prompt)))
+  (minibuffer-prompt-properties
+   '(read-only t intangible t cursor-intangible t face minibuffer-prompt)))
 
 (use-package embark
   :ensure t
@@ -1047,8 +1051,6 @@ Meant to be added to ‘completion-list-mode-hook’."
   :init
   (marginalia-mode)
   :config
-  ;; Reorder marginalia annotations to place doc strings first.  This is done by modifying
-  ;; the marginalia.el annotation functions.
   (load "~/.config/emacs/marginalia-config.el"))
 
 (use-package consult
@@ -1092,8 +1094,9 @@ Meant to be added to ‘completion-list-mode-hook’."
   (consult-fd-args
    '("fd --color=never --hidden --follow --type file"))
   (consult-ripgrep-args
-   '("rg --null --line-buffered --color=never --max-columns=1000 --path-separator /"
-     "--smart-case --no-heading --with-filename --line-number --hidden"))
+   '("rg --null --line-buffered --color=never --max-columns=1000"
+     "--path-separator / --smart-case --no-heading --with-filename"
+     "--line-number --hidden"))
   (consult-find-args
    '("find -L . -type f"))
   (consult-grep-args
@@ -1109,7 +1112,8 @@ Meant to be added to ‘completion-list-mode-hook’."
   (when-let* ((entry (assoc 'perl consult-async-split-styles-alist)))
     (setf (cadr (memq :initial entry)) ?:))
 
-  (defun consult-find-file-with-preview (prompt &optional dir default mustmatch initial pred)
+  (defun consult-find-file-with-preview
+      (prompt &optional dir default mustmatch initial pred)
     (interactive)
     (let ((default-directory (or dir default-directory))
           (minibuffer-completing-file-name t))
@@ -1164,8 +1168,8 @@ Meant to be added to ‘completion-list-mode-hook’."
   :config
   (push 'org-self-insert-command completion-preview-commands)
 
-  ;; Prevent the *completions* buffer from randomly switching order after first triggering
-  ;; it with ‘completion-preview-complete’
+  ;; Prevent the *completions* buffer from randomly switching order after first
+  ;; triggering it with ‘completion-preview-complete’
   (advice-add #'completion-help-at-point :around
               (lambda (orig &rest args)
                 (let ((completion-styles '(basic)))
@@ -1190,7 +1194,7 @@ Meant to be added to ‘completion-list-mode-hook’."
   :after (nerd-icons dired)
   :init
   (defun a-t/apply-use-icons-dired ()
-    "Set `nerd-icons-dired-mode' in the current dired buffer to match `a-t/use-icons'."
+    "Toggle `nerd-icons-dired-mode' based on `a-t/use-icons'."
     (nerd-icons-dired-mode (if a-t/use-icons 1 -1)))
   :config
   :hook
@@ -1205,10 +1209,14 @@ Meant to be added to ‘completion-list-mode-hook’."
         '(nerd-icons-codicon "nf-cod-arrow_small_right"  nerd-icons-silver))
 
   (add-to-list 'nerd-icons-completion-category-icons
-               '(commit_scope . (nerd-icons-codicon "nf-cod-surround_with" git-commit-ts-scope-face)))
+               '(commit_scope . (nerd-icons-codicon
+                                 "nf-cod-surround_with"
+                                 git-commit-ts-scope-face)))
 
   (add-to-list 'nerd-icons-completion-category-icons
-               '(commit_type . (nerd-icons-codicon "nf-cod-symbol_keyword" git-commit-ts-type-face)))
+               '(commit_type . (nerd-icons-codicon
+                                "nf-cod-symbol_keyword"
+                                git-commit-ts-type-face)))
 
   :hook
   (marginalia-mode . nerd-icons-completion-marginalia-setup))
@@ -1318,9 +1326,11 @@ Meant to be added to ‘completion-list-mode-hook’."
            (raw-strings (mapcar
                          (lambda (x)
                            (let* ((key (car x))
-                                  (key-str (if (eq key ? ) "SPC" (char-to-string key))))
+                                  (key-str
+                                   (if (eq key ? ) "SPC" (char-to-string key))))
                              (format "%3s:%-20s"
-                                     (propertize key-str 'face 'font-lock-builtin-face)
+                                     (propertize key-str
+                                                 'face 'font-lock-builtin-face)
                                      (substring (symbol-name (cdr x)) len))))
                          avy-dispatch-alist))
            (max-len (1+ (apply #'max (mapcar #'length raw-strings))))
@@ -1516,8 +1526,9 @@ Meant to be added to ‘completion-list-mode-hook’."
           vundo-popup-time 4.0))
 
 ;;;; Extensions: ‘magit’
-(defcustom a-t/conventional-commit-types '("feat" "fix" "docs" "style" "refactor" "perf"
-                                           "test" "build" "ci" "cd" "chore" "revert")
+(defcustom a-t/conventional-commit-types
+  '("feat" "fix" "docs" "style" "refactor" "perf"
+    "test" "build" "ci" "cd" "chore" "revert")
   "List of conventional commit types.")
 
 (use-package magit
@@ -1531,12 +1542,13 @@ Meant to be added to ‘completion-list-mode-hook’."
   (defun a-t/magit-highlight-conventional-commits ()
     "Highlight conventional commit types and scopes."
 
-    ;; FIXME: factor out this regexp search? It’s reused almost identically in the
-    ;; sentinel defined by ‘my/find-conventional-commit-scopes’
+    ;; FIXME: factor out this regexp search? It’s reused almost identically in
+    ;; the sentinel defined by ‘my/find-conventional-commit-scopes’
     (while (re-search-forward
             (rx (seq
                  (group-n 1
-                   (regexp (eval (regexp-opt a-t/conventional-commit-types 'symbols))))
+                   (regexp
+                    (eval (regexp-opt a-t/conventional-commit-types 'symbols))))
                  (group-n 2
                    (zero-or-one
                     (seq
@@ -1556,7 +1568,8 @@ Meant to be added to ‘completion-list-mode-hook’."
                            (match-end 3)
                            'font-lock-face 'git-commit-ts-scope-face))))
 
-  (add-hook 'magit-log-wash-summary-hook #'a-t/magit-highlight-conventional-commits)
+  (add-hook 'magit-log-wash-summary-hook
+            #'a-t/magit-highlight-conventional-commits)
 
   ;; From https://j-e-s-s-e.com/blog/add-conventional-commits-with-scopes-to-your-magit-commit-messages
   (defun my/find-conventional-commit-scopes ()
@@ -1575,18 +1588,21 @@ Meant to be added to ‘completion-list-mode-hook’."
                  (proc (make-process
                         :name "commit-scope-refresh"
                         :buffer buf
-                        :command (list "git" "--no-pager" "-C" root "log" "--pretty=format:%s" "-n" "500")
+                        :command (list "git" "--no-pager" "-C" root "log"
+                                       "--pretty=format:%s" "-n" "500")
                         :sentinel (lambda (proc _event)
                                     (when (eq (process-status proc) 'exit)
                                       (with-current-buffer (process-buffer proc)
                                         (goto-char (point-min))
                                         (let (scopes)
                                           (while (re-search-forward
-                                                  (rx (seq (regexp (eval (regexp-opt a-t/conventional-commit-types 'symbols)))
-                                                           "("
-                                                           (group-n 1
-                                                            (one-or-more (not (any ")"))))
-                                                           ")"))
+                                                  (rx
+                                                   (seq
+                                                    (regexp (eval (regexp-opt a-t/conventional-commit-types 'symbols)))
+                                                    "("
+                                                    (group-n 1
+                                                      (one-or-more (not (any ")"))))
+                                                    ")"))
                                                   nil t)
                                             (dolist (s (split-string (match-string 1) "," t "[ \t]+"))
                                               (push (string-trim s) scopes)))
@@ -1615,17 +1631,19 @@ Meant to be added to ‘completion-list-mode-hook’."
   (defun my/conventional-commit-prompt ()
     "Prompt for conventional commit type and scope."
     (if (y-or-n-p "Use conventional commit format? ")
-        (let* ((type (completing-read
-                      "Commit type: "
-                      (completion-table-with-metadata a-t/conventional-commit-types
-                                                      '((category . commit_type)))
-                      nil t))
+        (let* ((type
+                (completing-read
+                 "Commit type: "
+                 (completion-table-with-metadata a-t/conventional-commit-types
+                                                 '((category . commit_type)))
+                 nil t))
                (scopes (my/get-commit-scopes))
-               (scope (completing-read
-                       "Scope (optional): "
-                       (completion-table-with-metadata scopes
-                                                       '((category . commit_scope)))
-                       nil nil)))
+               (scope
+                (completing-read
+                 "Scope (optional): "
+                 (completion-table-with-metadata scopes
+                                                 '((category . commit_scope)))
+                 nil nil)))
           (insert type
                   (if (string-empty-p scope) "" (concat "(" scope ")"))
                   ": \n")
@@ -1794,7 +1812,7 @@ calling ‘comment-dwim’ in that case."
 (use-package man
   :custom
   (Man-notify-method 'aggressive)
-  (Man-width-max 90))
+  (Man-width-max 80))
 
 ;;;; Misc: ‘hippie-expand’
 (use-package hippie-exp

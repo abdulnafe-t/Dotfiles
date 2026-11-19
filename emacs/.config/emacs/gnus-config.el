@@ -48,15 +48,15 @@ This removes mailing list or other intermediate identifiers."
                                    (nnml "")))
 
   ;; ‘no-littering’
-  (gnus-home-directory         (no-littering-expand-var-file-name "gnus"))
-  (gnus-directory              (expand-file-name "News" gnus-home-directory))
+  (gnus-home-directory (no-littering-expand-var-file-name "gnus"))
+  (gnus-directory (expand-file-name "News" gnus-home-directory))
   (gnus-article-save-directory gnus-directory)
-  (gnus-kill-files-directory   gnus-directory)
-  (gnus-cache-directory        (expand-file-name "cache" gnus-directory))
-  (message-directory           (expand-file-name "Mail" gnus-home-directory))
-  (nndraft-directory           (expand-file-name "nndrafts" gnus-home-directory))
-  (gnus-startup-file           (no-littering-expand-var-file-name "gnus/.newsrc"))
-  (gnus-init-file              (no-littering-expand-etc-file-name "gnus/init.el"))
+  (gnus-kill-files-directory gnus-directory)
+  (gnus-cache-directory (expand-file-name "cache" gnus-directory))
+  (message-directory (expand-file-name "Mail" gnus-home-directory))
+  (nndraft-directory (expand-file-name "nndrafts" gnus-home-directory))
+  (gnus-startup-file (no-littering-expand-var-file-name "gnus/.newsrc"))
+  (gnus-init-file    (no-littering-expand-etc-file-name "gnus/init.el"))
 
   (mailcap-user-mime-data '((viewer . "xdg-open %s") (type . ".*")))
 
@@ -83,15 +83,18 @@ This removes mailing list or other intermediate identifiers."
   (gnus-auto-center-summary nil)
   (gnus-auto-center-group nil )
 
-  ;; Fancy summary. Based on https://github.com/cofi/dotfiles/blob/master/gnus.el
+  ;; Fancy summary.
+  ;; Based on https://github.com/cofi/dotfiles/blob/master/gnus.el
   (gnus-summary-to-prefix "To: ")
   (gnus-summary-newsgroup-prefix "To: ")
-  (gnus-summary-line-format "%U%R%z %(%1{%-16,16&user-date;%}  %B%2{%0,25uf%} %50=%*%0,105s%)\n")
+  (gnus-summary-line-format
+   "%U%R%z %(%1{%-16,16&user-date;%}  %B%2{%0,25uf%} %50=%*%0,105s%)\n")
   (gnus-summary-thread-gathering-function 'gnus-gather-threads-by-subject)
   (gnus-summary-gather-subject-limit 'fuzzy)
   (gnus-summary-goto-unread 'never)
   (gnus-summary-make-false-root 'dummy)
-  (gnus-summary-dummy-line-format  "    %3{[Dummy] %20=  ▲ [Dummy] %50=%*%0,105S%}\n")
+  (gnus-summary-dummy-line-format
+   "    %3{[Dummy] %20=  ▲ [Dummy] %50=%*%0,105S%}\n")
   (gnus-sum-thread-tree-false-root      "▲ ")
   (gnus-sum-thread-tree-single-indent   "○ ")
   (gnus-sum-thread-tree-root            "● ")

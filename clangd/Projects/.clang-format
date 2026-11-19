@@ -4,7 +4,7 @@ IndentWidth: 6
 ContinuationIndentWidth: 0
 ConstructorInitializerIndentWidth: 2
 AccessModifierOffset: -6
-ColumnLimit: 90
+ColumnLimit: 80
 UseTab: Never
 
 AlignAfterOpenBracket: true

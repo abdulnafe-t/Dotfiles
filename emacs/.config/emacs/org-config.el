@@ -59,6 +59,7 @@
   :custom
   (org-contacts-icon-use-gravatar nil)
   (org-contacts-directory (expand-file-name "contacts" org-directory))
-  (org-contacts-files (list (expand-file-name "contacts.org.gpg" org-contacts-directory)))
+  (org-contacts-files
+   (list (expand-file-name "contacts.org.gpg" org-contacts-directory)))
   :hook
   (message-mode . org-contacts-email-setup-completion-at-point))

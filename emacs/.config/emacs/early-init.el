@@ -37,7 +37,8 @@
 
 ;; Redirect native-comp cache
 (when (boundp 'native-comp-eln-load-path)
-  (setq native-comp-eln-load-path (list (expand-file-name "eln-cache/" user-emacs-directory))))
+  (setq native-comp-eln-load-path
+        (list (expand-file-name "eln-cache/" user-emacs-directory))))
 
 (push '(fullscreen . maximized) default-frame-alist)
 
@@ -49,5 +50,6 @@
 (setq package-archive-priorities '(("gnu" . 3)
                                    ("nongnu" . 2)
                                    ("melpa" . 1)))
-(setq package-review-policy t
-      package-review-diff-command '("git" "diff" "--no-index" "--diff-filter=d"))
+(setq
+ package-review-policy t
+ package-review-diff-command '("git" "diff" "--no-index" "--diff-filter=d"))
