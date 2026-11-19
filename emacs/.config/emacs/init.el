@@ -177,6 +177,23 @@
 
   (add-hook 'prog-mode-hook #'a-t/disable-tabs)
 
+  (defun a-t/fill-to-end (char)
+    "Fill the end of the current line up to ‘fill-column’ with CHAR."
+    (interactive "cFill Character:")
+    (save-excursion
+      (end-of-line)
+      (unless (zerop (skip-syntax-backward "[ \t]"))
+        (let ((show-trailing-whitespace t))
+          (kill-line)))
+      (unless (or
+               (bolp)
+               (memq (char-before) `(,char ,comment-start)))
+        (insert-char ?\s))
+      (while (< (current-column) fill-column)
+        (insert-char char))))
+
+  (keymap-global-set "C-c ;" #'a-t/fill-to-end)
+
   ;; Enable certain "advanced" functions
   (put 'downcase-region 'disabled nil)
   (put 'upcase-region 'disabled nil)
