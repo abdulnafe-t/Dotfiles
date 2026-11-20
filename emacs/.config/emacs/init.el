@@ -1259,6 +1259,12 @@ Meant to be added to ‘completion-list-mode-hook’."
   :after (ibuffer nerd-icons)
   :hook ibuffer-mode)
 
+(use-package nerd-icons-xref
+  :ensure t
+  :after (xref nerd-icons)
+  :init
+  (nerd-icons-xref-mode))
+
 ;;;; Extensions: ‘avy’
 (use-package avy
   :ensure t
