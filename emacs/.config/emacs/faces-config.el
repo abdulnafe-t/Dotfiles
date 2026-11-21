@@ -86,6 +86,8 @@
     (set-face-attribute 'font-lock-property-use-face  nil :foreground fg-alt)
     (set-face-attribute 'font-lock-variable-use-face  nil :foreground fg-main)
 
+    (set-face-attribute 'match nil :background bg-cyan-subtle :weight 'bold)
+
     (with-eval-after-load 'page-break-lines
       (set-fontset-font "fontset-default"
                         (cons page-break-lines-char page-break-lines-char)
@@ -102,7 +104,6 @@
 
     (with-eval-after-load 'consult
       (set-face-attribute 'consult-highlight-match nil :background bg-cyan-subtle :weight 'bold)
-      (set-face-attribute 'match nil :background bg-cyan-subtle :weight 'bold)
       (set-face-attribute 'consult-file nil :foreground (face-foreground 'shadow)))
 
     (with-eval-after-load 'eglot

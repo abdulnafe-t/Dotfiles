@@ -253,7 +253,9 @@
   (add-to-list 'auto-mode-alist
                '("\\.clang\\(-\\(format\\|tidy\\)\\|d\\)" . conf-mode))
 
-  (add-hook 'compilation-filter-hook 'ansi-color-compilation-filter)
+  (add-hook 'compilation-filter-hook (lambda ()
+                                       (unless (derived-mode-p 'grep-mode)
+                                         (ansi-color-compilation-filter))))
   (add-hook 'shell-mode-hook 'ansi-color-for-comint-mode-on))
 
 (use-package apropos
@@ -979,7 +981,7 @@ Meant to be used in ‘jinx--predicates’."
   :ensure t
   :demand t)
 
-;;;; Extensions: ‘VEMCO’ Stack
+;;; Minibuffer
 (use-package minibuffer
   :init
   (defun a-t/hide-completions-cursor ()
@@ -1056,6 +1058,59 @@ Meant to be added to ‘completion-list-mode-hook’."
   (minibuffer-prompt-properties
    '(read-only t intangible t cursor-intangible t face minibuffer-prompt)))
 
+(use-package orderless
+  :ensure t
+  :custom
+  (completion-styles '(orderless partial-completion initials basic)))
+
+(use-package marginalia
+  :ensure t
+  :custom
+  (marginalia-align 'left)
+  :init
+  (marginalia-mode)
+  :config
+  (load "~/.config/emacs/marginalia-config.el"))
+
+;;; Search & navigation
+(use-package locate
+  :bind
+  ("M-s c" . locate)
+  :custom
+  (locate-ls-subdir-switches dired-listing-switches))
+
+(use-package grep
+  :preface
+  (defun a-t/rg (query &optional directory)
+    "Search for QUERY in DIRECTORY with rg.
+
+With prefix arg, prompt for a directory. Otherwise, search in the
+‘default-directory’"
+    (interactive
+     (let* ((dir (if current-prefix-arg
+                     (read-directory-name "Directory:" )
+                   default-directory))
+            (quer (read-string (format "Ripgrep (%s): " (abbreviate-file-name dir)))))
+       (list quer dir)))
+    (let ((default-directory directory))
+      (grep (concat "rg -0 --line-buffered --max-columns=1000 --color=ansi "
+                    "--path-separator / --smart-case --no-heading --with-filename "
+                    "--line-number --hidden "
+                    (shell-quote-argument query)))))
+  :bind
+  ("M-s r" . a-t/rg)
+  :custom
+  (grep-use-headings t))
+
+(use-package find-dired
+  :bind
+  ("M-s d" . find-name-dired)
+  ("M-s f" . find-dired-with-command)
+  :custom
+  (find-ls-option '("-exec ls -ldAgho {} +" . "-ldAgho"))
+  :config
+  (advice-add 'find-dired-sort-by-filename :after #'a-t/apply-use-icons-dired))
+
 (use-package embark
   :ensure t
   :demand t
@@ -1072,114 +1127,6 @@ Meant to be added to ‘completion-list-mode-hook’."
                   target)))
 
   (push 'embark-insert pulsar-pulse-functions))
-
-(use-package embark-consult
-  :ensure t)
-
-(use-package marginalia
-  :ensure t
-  :custom
-  (marginalia-align 'left)
-  :init
-  (marginalia-mode)
-  :config
-  (load "~/.config/emacs/marginalia-config.el"))
-
-(use-package consult
-  :ensure t
-  :demand t
-  :bind (;; C-c bindings in ‘mode-specific-map’
-         ("C-c k" . consult-kmacro)
-         ([remap Info-search] . consult-info)
-         ;; Other custom bindings
-         ("M-y" . consult-yank-pop)
-         ("C-x 4 b" . consult-buffer-other-window)
-         ;; M-g bindings in ‘goto-map’
-         ("M-g f" . consult-flymake)
-         ("M-g r" . consult-grep-match)
-         ("M-g g" . consult-goto-line)
-         ("M-g M-g" . consult-goto-line)
-         ("M-g o" . consult-outline)
-         ("M-g m" . consult-mark)
-         ("M-g k" . consult-global-mark)
-         ("M-g i" . consult-imenu)
-         ("M-g I" . consult-imenu-multi)
-         ;; M-s bindings in ‘search-map’
-         ("M-s d" . a-t/consult-fd-home)
-         ("M-s D" . consult-fd)
-         ("M-s r" . consult-ripgrep)
-         ("M-s l" . consult-line)
-         ("M-s c" . consult-locate)
-         ("M-s L" . consult-line-multi)
-         :map isearch-mode-map
-         ("M-e" . consult-isearch-history)
-         ("M-s l" . consult-line)
-         ("M-s L" . consult-line-multi))
-  :init
-
-  (defun a-t/consult-fd-home ()
-    (interactive)
-    (consult-fd (getenv "HOME")))
-
-  :custom
-
-  (consult-fd-args
-   '("fd --color=never --hidden --follow --type file"))
-  (consult-ripgrep-args
-   '("rg --null --line-buffered --color=never --max-columns=1000"
-     "--path-separator / --smart-case --no-heading --with-filename"
-     "--line-number --hidden"))
-  (consult-find-args
-   '("find -L . -type f"))
-  (consult-grep-args
-   '("grep" (consult--grep-exclude-args)
-     "--null --line-buffered --color=never --ignore-case"
-     "--with-filename --line-number -I -r"))
-
-  (xref-show-xrefs-function #'consult-xref)
-  (xref-show-definitions-function #'consult-xref)
-  (consult-async-min-input 2)
-
-  :config
-  (when-let* ((entry (assoc 'perl consult-async-split-styles-alist)))
-    (setf (cadr (memq :initial entry)) ?:))
-
-  (defun consult-find-file-with-preview
-      (prompt &optional dir default mustmatch initial pred)
-    (interactive)
-    (let ((default-directory (or dir default-directory))
-          (minibuffer-completing-file-name t))
-      (substitute-in-file-name
-       (consult--read #'read-file-name-internal
-                      :state (consult--file-preview)
-                      :prompt prompt
-                      :initial (abbreviate-file-name default-directory)
-                      :require-match mustmatch
-                      :predicate pred
-                      :sort t
-                      :preview-key "M-*"))))
-
-  (setopt read-file-name-function #'consult-find-file-with-preview)
-
-  (consult-customize
-   consult-theme consult-git-grep consult-grep consult-man
-   consult-bookmark consult-recent-file consult-source-bookmark
-   consult-source-file-register consult-source-recent-file
-   consult-source-project-recent-file
-   consult-ripgrep
-   :preview-key "M-*"
-
-   consult-buffer consult-xref :preview-key 'any
-
-   a-t/consult-fd-home consult-fd consult-find consult-locate
-   :state (consult--file-preview)
-   :sort t
-   :preview-key "M-*"))
-
-(use-package orderless
-  :ensure t
-  :custom
-  (completion-styles '(orderless partial-completion initials basic)))
 
 ;;;; ‘completion-preview’
 (use-package completion-preview ; Builtin
@@ -1524,7 +1471,7 @@ Meant to be added to ‘completion-list-mode-hook’."
     ("k" kill-current-buffer "Kill current buffer" :column "Buffers")
     ("C-f" find-file "Find file" :color blue :column "Buffers")
     ("C-s" save-buffer "Save" :color blue :column "Buffers")
-    ("b" consult-buffer "Switch to buffer" :color blue :column "Buffers")
+    ("b" switch-to-buffer "Switch to buffer" :color blue :column "Buffers")
     ("d" dired "Dired" :color blue :column "Buffers")
     ("C-d" dired "Dired" :color blue :column "Buffers")
 
@@ -1840,11 +1787,6 @@ calling ‘comment-dwim’ in that case."
   :config
   (advice-add 'fortune :after (lambda (&optional _file)
                                 (view-mode))))
-
-;;;; Misc: ‘grep’
-(use-package grep
-  :custom
-  (grep-use-headings t))
 
 ;;;; Misc: ‘man’
 (use-package man
