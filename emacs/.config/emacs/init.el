@@ -1109,8 +1109,7 @@ With prefix arg, prompt for a directory. Otherwise, search in the
   ("M-s f" . find-dired-with-command)
   :custom
   (find-ls-option '("-exec ls -ldAgho {} +" . "-ldAgho"))
-  :config
-  (advice-add 'find-dired-sort-by-filename :after #'a-t/apply-use-icons-dired))
+  (find-dired-refine-function #'a-t/apply-use-icons-dired))
 
 (use-package embark
   :ensure t
