@@ -247,6 +247,8 @@
   ;; Enable ‘outline-minor-mode’ in elisp. Useful for code folding.
   (add-hook 'emacs-lisp-mode-hook #'outline-minor-mode)
 
+  (add-hook 'occur-hook (lambda () (switch-to-buffer-other-window "*Occur*")))
+
   ;; Programming
   (add-to-list 'auto-mode-alist
                '("\\.clang\\(-\\(format\\|tidy\\)\\|d\\)" . conf-mode))
