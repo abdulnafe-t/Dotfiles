@@ -1,0 +1,185 @@
+# ==============================================================================
+# === Variables
+# ==============================================================================
+
+TARGET_NAME := lh
+
+# --- Compiler settings --------------------------------------------------------
+
+CXX := clang++
+
+BASE_CXXFLAGS ?= -std=c++23 -pedantic-errors -Werror -Wshadow -Wall -Wextra	\
+-Wconversion -Wsign-conversion -Wnrvo -Wno-braced-scalar-init
+
+ifneq ($(MAKE_TERMERR),)
+BASE_CXXFLAGS += -fdiagnostics-color=always
+endif
+
+REL_CXXFLAGS  ?= -O3 -g0    -DNDEBUG
+DEB_CXXFLAGS  ?= -O0 -ggdb3 -DDEBUG
+
+DEP_FLAGS = -MT $@ -MMD -MP -MF $(@:.o=.Td)
+
+REL_FLAGS := $(BASE_CXXFLAGS) $(REL_CXXFLAGS) $(CXXFLAGS)
+DEB_FLAGS := $(BASE_CXXFLAGS) $(DEB_CXXFLAGS) $(CXXFLAGS)
+
+# --- Files & directories ------------------------------------------------------
+
+SRC_DIR  := src/
+REL_DIR  := bin/
+DEB_DIR  := debug/
+TEST_DIR := tests/
+
+SOURCES  := $(shell find $(SRC_DIR) -name "*.cpp")
+SRC_DIRS := $(shell find $(SRC_DIR) -type d)
+
+REL_TARGET  := $(addprefix $(REL_DIR),$(TARGET_NAME))
+REL_OBJECTS := $(patsubst $(SRC_DIR)%.cpp,$(REL_DIR)%.o,$(SOURCES))
+REL_DEPS    := $(REL_OBJECTS:.o=.d)
+
+DEB_TARGET  := $(addprefix $(DEB_DIR),$(TARGET_NAME))
+DEB_OBJECTS := $(patsubst $(SRC_DIR)%.cpp,$(DEB_DIR)%.o,$(SOURCES))
+DEB_DEPS    := $(DEB_OBJECTS:.o=.d)
+
+# --- Macros -------------------------------------------------------------------
+
+MESSAGE := printf '  %s %s\n'
+
+# --- Make settings ------------------------------------------------------------
+
+ifeq ($(filter -j% --jobs=%,$(MAKEFLAGS)),)
+MAKEFLAGS += --jobs=$(shell nproc)
+endif
+
+ifeq ($(filter run run-release run-debug,$(MAKECMDGOALS)),)
+MAKEFLAGS += --output-sync=target
+endif
+
+# ==============================================================================
+# === Rules
+# ==============================================================================
+
+.PHONY: all run clean debug release run-release run-debug
+
+.DELETE_ON_ERROR:
+.SECONDEXPANSION:
+
+## Compile and build this program
+all: release
+
+# --- Canned recipes -----------------------------------------------------------
+
+define COMPILE
+$(CXX) -o $@ -c $< $(CPPFLAGS) $(BUILDFLAGS) $(DEP_FLAGS)
+$(MESSAGE) Compiled "$@"
+endef
+
+define POSTCOMPILE
+mv -f $(@:.o=.Td) $(@:.o=.d) && touch $@
+endef
+
+define LINK
+$(CXX) $(BUILDFLAGS) $(LDFLAGS) -o $@ $(filter %.o %.a,$^)  $(LDLIBS)
+$(MESSAGE) Linked "$@"
+endef
+
+# --- Release build ------------------------------------------------------------
+
+## Build in release mode
+release: $(REL_TARGET)
+
+$(REL_TARGET): BUILDFLAGS = $(REL_FLAGS)
+$(REL_TARGET): $(REL_OBJECTS) $(SRC_DIRS)
+	@$(LINK)
+
+$(REL_DIR)%.o: BUILDFLAGS = $(REL_FLAGS)
+$(REL_DIR)%.o: $(SRC_DIR)%.cpp $(REL_DIR)%.d Makefile | $$(dir $$@)
+	@$(COMPILE)
+	@$(POSTCOMPILE)
+
+$(REL_DEPS):
+
+# --- Debug build --------------------------------------------------------------
+
+## Build in debug mode
+debug: $(DEB_TARGET)
+
+$(DEB_TARGET): BUILDFLAGS = $(DEB_FLAGS)
+$(DEB_TARGET): $(DEB_OBJECTS) $(SRC_DIRS)
+	@$(LINK)
+
+$(DEB_DIR)%.o: BUILDFLAGS = $(DEB_FLAGS)
+$(DEB_DIR)%.o: $(SRC_DIR)%.cpp $(DEB_DIR)%.d Makefile | $$(dir $$@)
+	@$(COMPILE)
+	@$(POSTCOMPILE)
+
+$(DEB_DEPS):
+
+# --- Directories --------------------------------------------------------------
+
+%/:
+	@mkdir -p "$@" && $(MESSAGE) Created "$@"
+
+# --- Run ----------------------------------------------------------------------
+
+## Equivalent to run-release
+run: run-release
+
+## Run the release build; build it first if necessary
+run-release: $(REL_TARGET)
+	cd $(dir $^) && ./$(TARGET_NAME)
+
+## Run the debug build; build it first if necessary
+run-debug: $(DEB_TARGET)
+	cd $(dir $^) && ./$(TARGET_NAME)
+
+# --- Clean --------------------------------------------------------------------
+
+## Remove the bin and debug directories
+clean:
+	@$(RM) -r -- $(REL_DIR)
+	@$(MESSAGE) Removed "$(REL_DIR)"
+	@$(RM) -r -- $(DEB_DIR)
+	@$(MESSAGE) Removed "$(DEB_DIR)"
+
+# --- Help ---------------------------------------------------------------------
+
+## Show this help message
+help:
+	@echo "$$(tput bold)Available rules:$$(tput sgr0)"
+	@echo
+	@sed -n -e "/^## / { \
+		h; \
+		s/.*//; \
+		:doc" \
+		-e "H; \
+		n; \
+		s/^## //; \
+		t doc" \
+		-e "s/:.*//; \
+		G; \
+		s/\\n## /---/; \
+		s/\\n/ /g; \
+		p; \
+	}" ${MAKEFILE_LIST} \
+	| awk -F '---' \
+		-v ncol=$$(tput cols) \
+		-v indent=15 \
+		-v col_on="$$(tput bold)" \
+		-v col_off="$$(tput sgr0)" \
+	'{ \
+		printf "%s%*s%s ", col_on, -indent, $$1, col_off; \
+		n = split($$2, words, " "); \
+		line_length = ncol - indent; \
+		for (i = 1; i <= n; i++) { \
+			line_length -= length(words[i]) + 1; \
+			if (line_length <= 0) { \
+				line_length = ncol - indent - length(words[i]) - 1; \
+				printf "\n%*s ", -indent, " "; \
+			} \
+			printf "%s ", words[i]; \
+		} \
+		printf "\n"; \
+	}'
+
+include $(REL_DEPS) $(DEB_DEPS)
