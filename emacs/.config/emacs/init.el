@@ -1666,6 +1666,8 @@ With prefix arg, prompt for a directory. Otherwise, search in the
   :ensure t
   :init
   (global-page-break-lines-mode)
+  :custom
+  (page-break-lines-max-width fill-column)
   :config
   (add-to-list 'page-break-lines-modes 'c-mode)
   (add-to-list 'page-break-lines-modes 'c++-mode)
