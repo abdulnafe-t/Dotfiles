@@ -1038,7 +1038,7 @@ Meant to be added to ‘completion-list-mode-hook’."
   (add-to-list 'display-buffer-alist
                '("\\*Completions\\*"
                  (display-buffer-below-selected)
-                 (window-height . 12)))
+                 (window-height . 13)))
   :custom
   (read-file-name-completion-ignore-case t)
   (read-buffer-completion-ignore-case t)
