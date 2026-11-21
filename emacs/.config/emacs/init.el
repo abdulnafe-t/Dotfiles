@@ -899,7 +899,7 @@
     "M-a" #'jinx-correct-all)
   :bind-keymap ("M-$" . a-t/jinx-prefix-map)
   :custom
-  (jinx-languages "en_US")
+  (jinx-languages "en_US fr_FR en_US-tech en_US-sci")
   (jinx-camel-modes t)
   :config
   (define-key jinx-overlay-map (kbd "M-$") nil)
