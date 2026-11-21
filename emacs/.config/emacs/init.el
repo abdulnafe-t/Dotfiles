@@ -32,7 +32,10 @@
   (window-divider-mode 1)
 
   :bind
-  (("C-c d" . duplicate-dwim)
+  (("C-c d" . (lambda ()
+                (interactive)
+                (duplicate-dwim)
+                (deactivate-mark)))
    ("C-c p" . delete-pair))
 
   :custom
