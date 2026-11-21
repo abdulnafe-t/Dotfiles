@@ -874,6 +874,7 @@
   (ibuffer-mode . ibuffer-auto-mode)
   :custom
   (ibuffer-display-summary nil)
+  (ibuffer-expert t)
   (ibuffer-show-empty-filter-groups nil)
   (ibuffer-old-time 4)
   (ibuffer-human-readable-size t))
