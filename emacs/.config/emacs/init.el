@@ -515,7 +515,12 @@
   :custom
   (flymake-mode-line-lighter "")
   :hook
-  (bash-ts-mode . flymake-mode))
+  (bash-ts-mode . flymake-mode)
+  :config
+  (keymap-global-set "M-g f" #'flymake-show-buffer-diagnostics)
+  (keymap-global-set "M-g F" #'flymake-show-project-diagnostics)
+
+  (keymap-set flymake-project-diagnostics-mode-map "q" #'quit-window))
 
 (use-package flymake-vale ;; (Under package-vc)
     :after flymake
