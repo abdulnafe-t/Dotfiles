@@ -7,3 +7,4 @@
 .librewolf/*
 .mozilla/*
 \#*\#
+**/third_party/*
