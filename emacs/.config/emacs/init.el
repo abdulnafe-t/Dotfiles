@@ -328,13 +328,13 @@
         (nerd-icons-completion-mode 1)
         (nerd-icons-grep-mode 1)
         (nerd-icons-ibuffer-mode 1)
-        (setopt mode-line-collapse-minor-modes-to " ")
-        (setopt magit-format-file-function #'magit-format-file-nerd-icons))
+        (setopt mode-line-collapse-minor-modes-to " "
+                magit-format-file-function #'magit-format-file-nerd-icons))
     (nerd-icons-completion-mode -1)
     (nerd-icons-grep-mode -1)
     (nerd-icons-ibuffer-mode -1)
-    (setopt mode-line-collapse-minor-modes-to " ...")
-    (setopt magit-format-file-function #'magit-format-file-default)))
+    (setopt mode-line-collapse-minor-modes-to " ..."
+            magit-format-file-function #'magit-format-file-default)))
 
 (defcustom a-t/use-icons (not (string= (getenv "TERM") "dumb"))
   "Whether to use icons in the mode-line."
