@@ -90,6 +90,9 @@
   ;; Packages
   (package-menu-use-current-if-no-marks nil)
 
+  ;; Projects
+  (project-vc-merge-submodules nil)
+
   ;; Mark & region
   (set-mark-command-repeat-pop t)
   (exchange-point-and-mark-highlight-region nil)
