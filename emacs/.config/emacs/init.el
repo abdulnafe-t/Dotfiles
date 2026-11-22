@@ -448,6 +448,7 @@
     log-view-mode
     magit-log-mode
     occur-mode
+    xref--xref-buffer-mode
     org-agenda-mode
     pdf-outline-buffer-mode
     proced-mode
