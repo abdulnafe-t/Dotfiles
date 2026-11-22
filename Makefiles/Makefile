@@ -45,7 +45,9 @@ DEB_DEPS    := $(DEB_OBJECTS:.o=.d)
 
 MESSAGE := printf '  %s %s\n'
 
-# --- Make settings ------------------------------------------------------------
+# --- Make flags ---------------------------------------------------------------
+
+MAKEFLAGS += --no-builtin-rules
 
 ifeq ($(filter -j% --jobs=%,$(MAKEFLAGS)),)
 MAKEFLAGS += --jobs=$(shell nproc)
