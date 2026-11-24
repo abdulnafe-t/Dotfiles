@@ -18,36 +18,36 @@ endif
 REL_CXXFLAGS  ?= -O3 -g0    -DNDEBUG
 DEB_CXXFLAGS  ?= -O0 -ggdb3 -DDEBUG
 
-DEP_FLAGS = -MT $@ -MMD -MP -MF $(@:.o=.Td)
+DEP_FLAGS = -MT "$@" -MMD -MP -MF "$(@:.o=.Td)"
 
 REL_FLAGS := $(BASE_CXXFLAGS) $(REL_CXXFLAGS) $(CXXFLAGS)
 DEB_FLAGS := $(BASE_CXXFLAGS) $(DEB_CXXFLAGS) $(CXXFLAGS)
 
+CPPFLAGS += -I$(SRC_DIR)
+
 # --- Files & directories ------------------------------------------------------
 
-SRC_DIR  := src/
-REL_DIR  := bin/
-DEB_DIR  := debug/
-TEST_DIR := tests/
+SRC_DIR  := src
+REL_DIR  := bin
+DEB_DIR  := debug
+TEST_DIR := tests
 
 SOURCES  := $(shell find $(SRC_DIR) -name "*.cpp")
 SRC_DIRS := $(shell find $(SRC_DIR) -type d)
 
-REL_TARGET  := $(addprefix $(REL_DIR),$(TARGET_NAME))
-REL_OBJECTS := $(patsubst $(SRC_DIR)%.cpp,$(REL_DIR)%.o,$(SOURCES))
+REL_TARGET  := $(REL_DIR)/$(TARGET_NAME)
+REL_OBJECTS := $(patsubst $(SRC_DIR)/%.cpp,$(REL_DIR)/%.o,$(SOURCES))
 REL_DEPS    := $(REL_OBJECTS:.o=.d)
 
-DEB_TARGET  := $(addprefix $(DEB_DIR),$(TARGET_NAME))
-DEB_OBJECTS := $(patsubst $(SRC_DIR)%.cpp,$(DEB_DIR)%.o,$(SOURCES))
+DEB_TARGET  := $(DEB_DIR)/$(TARGET_NAME)
+DEB_OBJECTS := $(patsubst $(SRC_DIR)/%.cpp,$(DEB_DIR)/%.o,$(SOURCES))
 DEB_DEPS    := $(DEB_OBJECTS:.o=.d)
 
-# --- Macros -------------------------------------------------------------------
-
-MESSAGE := printf '  %s %s\n'
+PREFIX     ?= $(HOME)/.local
+INS_DIR    := $(PREFIX)/bin
+INS_TARGET := $(INS_DIR)/$(TARGET_NAME)
 
 # --- Make flags ---------------------------------------------------------------
-
-MAKEFLAGS += --no-builtin-rules
 
 ifeq ($(filter -j% --jobs=%,$(MAKEFLAGS)),)
 MAKEFLAGS += --jobs=$(shell nproc)
@@ -57,11 +57,21 @@ ifeq ($(filter run run-release run-debug,$(MAKECMDGOALS)),)
 MAKEFLAGS += --output-sync=target
 endif
 
+ifneq ($(filter clean,$(MAKECMDGOALS)),)
+.NOTPARALLEL:
+endif
+
+MAKEFLAGS += --no-builtin-rules
+
+# --- Macros -------------------------------------------------------------------
+
+MESSAGE := printf '  %s %s\n'
+
 # ==============================================================================
 # === Rules
 # ==============================================================================
 
-.PHONY: all run clean debug release run-release run-debug
+.PHONY: all run clean debug release run-release run-debug install uninstall
 
 .DELETE_ON_ERROR:
 .SECONDEXPANSION:
@@ -72,16 +82,16 @@ all: release
 # --- Canned recipes -----------------------------------------------------------
 
 define COMPILE
-$(CXX) -o $@ -c $< $(CPPFLAGS) $(BUILDFLAGS) $(DEP_FLAGS)
+$(CXX) -o "$@" -c "$<" $(CPPFLAGS) $(BUILDFLAGS) $(DEP_FLAGS)
 $(MESSAGE) Compiled "$@"
 endef
 
 define POSTCOMPILE
-mv -f $(@:.o=.Td) $(@:.o=.d) && touch $@
+mv -f "$(@:.o=.Td)" "$(@:.o=.d)" && touch "$@"
 endef
 
 define LINK
-$(CXX) $(BUILDFLAGS) $(LDFLAGS) -o $@ $(filter %.o %.a,$^)  $(LDLIBS)
+$(CXX) $(BUILDFLAGS) $(LDFLAGS) -o "$@" $(filter %.o %.a,$^) $(LDLIBS)
 $(MESSAGE) Linked "$@"
 endef
 
@@ -91,11 +101,11 @@ endef
 release: $(REL_TARGET)
 
 $(REL_TARGET): BUILDFLAGS = $(REL_FLAGS)
-$(REL_TARGET): $(REL_OBJECTS) $(SRC_DIRS)
+$(REL_TARGET): $(REL_OBJECTS) $(SRC_DIRS) | $$(dir $$@)
 	@$(LINK)
 
-$(REL_DIR)%.o: BUILDFLAGS = $(REL_FLAGS)
-$(REL_DIR)%.o: $(SRC_DIR)%.cpp $(REL_DIR)%.d Makefile | $$(dir $$@)
+$(REL_DIR)/%.o: BUILDFLAGS = $(REL_FLAGS)
+$(REL_DIR)/%.o: $(SRC_DIR)/%.cpp $(REL_DIR)/%.d Makefile | $$(dir $$@)
 	@$(COMPILE)
 	@$(POSTCOMPILE)
 
@@ -107,11 +117,11 @@ $(REL_DEPS):
 debug: $(DEB_TARGET)
 
 $(DEB_TARGET): BUILDFLAGS = $(DEB_FLAGS)
-$(DEB_TARGET): $(DEB_OBJECTS) $(SRC_DIRS)
+$(DEB_TARGET): $(DEB_OBJECTS) $(SRC_DIRS) | $$(dir $$@)
 	@$(LINK)
 
-$(DEB_DIR)%.o: BUILDFLAGS = $(DEB_FLAGS)
-$(DEB_DIR)%.o: $(SRC_DIR)%.cpp $(DEB_DIR)%.d Makefile | $$(dir $$@)
+$(DEB_DIR)/%.o: BUILDFLAGS = $(DEB_FLAGS)
+$(DEB_DIR)/%.o: $(SRC_DIR)/%.cpp $(DEB_DIR)/%.d Makefile | $$(dir $$@)
 	@$(COMPILE)
 	@$(POSTCOMPILE)
 
@@ -124,25 +134,45 @@ $(DEB_DEPS):
 
 # --- Run ----------------------------------------------------------------------
 
-## Equivalent to run-release
+## Equivalent to ‘make run-release’
 run: run-release
 
 ## Run the release build; build it first if necessary
 run-release: $(REL_TARGET)
-	cd $(dir $^) && ./$(TARGET_NAME)
+	"./$(REL_TARGET)"
 
 ## Run the debug build; build it first if necessary
 run-debug: $(DEB_TARGET)
-	cd $(dir $^) && ./$(TARGET_NAME)
+	"./$(DEB_TARGET)"
+
+# --- Install ------------------------------------------------------------------
+
+## Install the release build on the system; build it first if necessary
+install: $(INS_TARGET)
+
+$(INS_TARGET): $(REL_TARGET) | $$(dir $$@)
+	@install -m 755 -- "$(REL_TARGET)" "$(INS_TARGET)" && \
+		$(MESSAGE) "Installed" "$(INS_TARGET)"
+
+## Uninstall this program
+uninstall:
+	@if [ -e "$(INS_TARGET)" ]; then \
+		$(RM) -- "$(INS_TARGET)" && $(MESSAGE) Removed "$(INS_TARGET)"; \
+	else \
+		$(MESSAGE) "$(INS_TARGET)" "Not installed" ; \
+	fi
 
 # --- Clean --------------------------------------------------------------------
 
 ## Remove the bin and debug directories
 clean:
-	@$(RM) -r -- $(REL_DIR)
-	@$(MESSAGE) Removed "$(REL_DIR)"
-	@$(RM) -r -- $(DEB_DIR)
-	@$(MESSAGE) Removed "$(DEB_DIR)"
+	@for d in $(REL_DIR) $(DEB_DIR); do \
+		if [ -d "$$d" ]; then \
+			$(RM) -r -- "$$d" && $(MESSAGE) Removed "$$d"; \
+		else \
+			$(MESSAGE) "$$d" "Is already clean"; \
+		fi; \
+	done
 
 # --- Help ---------------------------------------------------------------------
 
@@ -166,11 +196,11 @@ help:
 	}" ${MAKEFILE_LIST} \
 	| awk -F '---' \
 		-v ncol=$$(tput cols) \
-		-v indent=15 \
+		-v indent=13 \
 		-v col_on="$$(tput bold)" \
 		-v col_off="$$(tput sgr0)" \
 	'{ \
-		printf "%s%*s%s ", col_on, -indent, $$1, col_off; \
+		printf "make %s%*s%s ", col_on, -indent, $$1, col_off; \
 		n = split($$2, words, " "); \
 		line_length = ncol - indent; \
 		for (i = 1; i <= n; i++) { \
