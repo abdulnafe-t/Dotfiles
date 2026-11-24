@@ -16,7 +16,7 @@ AllowShortBlocksOnASingleLine: Empty
 AllowShortEnumsOnASingleLine: true
 AllowShortCaseLabelsOnASingleLine: true     # case N: XXX
 AllowShortCaseExpressionOnASingleLine: true  # case N -> XXX
-AllowShortLambdasOnASingleLine: Inline
+AllowShortLambdasOnASingleLine: Empty
 
 PointerAlignment: Left
 ReferenceAlignment: Left

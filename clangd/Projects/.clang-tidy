@@ -9,6 +9,7 @@ Checks: >
   performance-*,
   readability-*,
   -readability-isolate-declaration,
+  -readability-trailing-comma,
 CheckOptions:
   - key: readability-identifier-length.MinimumVariableNameLength
     value: 2
@@ -16,5 +17,4 @@ CheckOptions:
     value: 2
   - key: readability-braces-around-statements.ShortStatementLines
     value: 2
-HeaderFilterRegex: '.*'
 FormatStyle: file
