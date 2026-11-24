@@ -527,16 +527,20 @@
   (keymap-set flymake-project-diagnostics-mode-map "q" #'quit-window))
 
 (use-package flymake-vale ;; (Under package-vc)
-    :after flymake
-    :hook
-    ((text-mode
-      latex-mode
-      org-mode
-      markdown-mode
-      message-mode)
-     . (lambda ()
-         (flymake-vale-load)
-         (flymake-mode))))
+  :after flymake
+  :hook
+  ((text-mode
+    latex-mode
+    org-mode
+    markdown-mode
+    message-mode)
+   . (lambda ()
+       (flymake-vale-load)
+       (flymake-mode))))
+
+(use-package flymake-cpppcheck ; From user-lisp
+  :after flymake
+  :hook (eglot-managed-mode . flymake-cppcheck-setup))
 
 ;; Trim extraneous white spaces in code files
 (use-package ws-butler
@@ -1700,8 +1704,8 @@ With prefix arg, prompt for a directory. Otherwise, search in the
   ((text-mode . goto-address-mode)
    (prog-mode . goto-address-prog-mode)))
 
-;;;; Extensions: ‘auto-capitalize’ (from user-lisp)
-(use-package auto-capitalize
+;;;; Extensions: ‘auto-capitalize’
+(use-package auto-capitalize ; From user-lisp
   :init
   (auto-capitalize-global-mode)
   :hook
