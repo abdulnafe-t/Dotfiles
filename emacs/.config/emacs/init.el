@@ -59,6 +59,10 @@
   (delete-by-moving-to-trash t)
   (bookmark-save-flag 0)
 
+  ;; Backup
+  (backup-directory-alist '(("." . "~/.config/emacs/all_backups/")))
+  (backup-by-copying t)
+
   ;; Clipboard/kill-ring
   (save-interprogram-paste-before-kill t)
   (kill-do-not-save-duplicates t)
