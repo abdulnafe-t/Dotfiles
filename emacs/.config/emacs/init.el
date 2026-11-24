@@ -206,6 +206,7 @@
   (put 'scroll-left 'disabled nil)
   (put 'scroll-right 'disabled nil)
   (put 'dired-find-alternate-file 'disabled nil)
+  (put 'narrow-to-region 'disabled nil)
 
   (auto-save-visited-mode 1)
 
