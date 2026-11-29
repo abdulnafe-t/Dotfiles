@@ -483,6 +483,15 @@
 
   (advice-add #'occur-cease-edit
               :after (lambda ()
+                       (hl-line-mode 1)))
+
+  (advice-add #'xref-change-to-xref-edit-mode
+              :after (lambda()
+                       (when hl-line-mode
+                         (hl-line-mode -1))))
+
+  (advice-add #'xref-edit-save-changes
+              :after (lambda ()
                        (hl-line-mode 1))))
 
 ;;;; Style: ‘hl-todo’
