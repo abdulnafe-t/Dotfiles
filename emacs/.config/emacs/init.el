@@ -1174,6 +1174,12 @@ With prefix arg, prompt for a directory. Otherwise, search in the
   :config
   (push 'org-self-insert-command completion-preview-commands)
 
+  (defun a-t/yas-keymap-disable-p ()
+    "Return non-nil when completion-preview should handle TAB."
+    (bound-and-true-p completion-preview-active-mode))
+
+  (add-hook 'yas-keymap-disable-hook #'a-t/yas-keymap-disable-p)
+
   ;; Prevent the *completions* buffer from randomly switching order after first
   ;; triggering it with ‘completion-preview-complete’
   (advice-add #'completion-help-at-point :around
