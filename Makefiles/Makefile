@@ -57,15 +57,7 @@ ifeq ($(filter run run-release run-debug,$(MAKECMDGOALS)),)
 MAKEFLAGS += --output-sync=target
 endif
 
-ifneq ($(filter clean,$(MAKECMDGOALS)),)
-.NOTPARALLEL:
-endif
-
 MAKEFLAGS += --no-builtin-rules
-
-# --- Macros -------------------------------------------------------------------
-
-MESSAGE := printf '  %s %s\n'
 
 # ==============================================================================
 # === Rules
@@ -76,8 +68,10 @@ MESSAGE := printf '  %s %s\n'
 .DELETE_ON_ERROR:
 .SECONDEXPANSION:
 
-## Compile and build this program
-all: release
+.DEFAULT_GOAL := release
+
+## Compile this program and run its test suite
+all: release test
 
 # --- Canned recipes -----------------------------------------------------------
 
@@ -94,6 +88,10 @@ define LINK
 $(CXX) $(BUILDFLAGS) $(LDFLAGS) -o "$@" $(filter %.o %.a,$^) $(LDLIBS)
 $(MESSAGE) Linked "$@"
 endef
+
+# --- Macros -------------------------------------------------------------------
+
+MESSAGE := printf '  %s %s\n'
 
 # --- Release build ------------------------------------------------------------
 
@@ -164,15 +162,12 @@ uninstall:
 
 # --- Clean --------------------------------------------------------------------
 
-## Remove the bin and debug directories
+## Remove build artifacts for release, debug, and tests
 clean:
-	@for d in $(REL_DIR) $(DEB_DIR); do \
-		if [ -d "$$d" ]; then \
-			$(RM) -r -- "$$d" && $(MESSAGE) Removed "$$d"; \
-		else \
-			$(MESSAGE) "$$d" "Is already clean"; \
-		fi; \
-	done
+	@$(RM) -r -- $(REL_DIR)
+	@$(MESSAGE) Removed "$(REL_DIR)"
+	@$(RM) -r -- $(DEB_DIR)
+	@$(MESSAGE) Removed "$(DEB_DIR)"
 
 # --- Help ---------------------------------------------------------------------
 
@@ -195,7 +190,7 @@ help:
 		p; \
 	}" ${MAKEFILE_LIST} \
 	| awk -F '---' \
-		-v ncol=$$(tput cols) \
+		-v ncol=$$(tput cols </dev/tty || echo 80) \
 		-v indent=13 \
 		-v col_on="$$(tput bold)" \
 		-v col_off="$$(tput sgr0)" \
@@ -214,4 +209,6 @@ help:
 		printf "\n"; \
 	}'
 
-include $(REL_DEPS) $(DEB_DEPS)
+include $(wildcard $(REL_DEPS) $(DEB_DEPS))
+
+include $(TEST_DIR)/tests.mk
