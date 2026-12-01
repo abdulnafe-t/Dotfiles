@@ -670,6 +670,8 @@
             "cmake -S .. -B ../build && cmake --build ../build")
            (t
             "cd .. && make")))
+         (setq-local electric-pair-pairs
+                     (cons '(?< . ?>) electric-pair-pairs))
          (electric-indent-local-mode -1)
          (keymap-set c-ts-base-mode-map "C-c C-c" #'compile)
          (keymap-set c-ts-base-mode-map "C-c c" #'compile)))
