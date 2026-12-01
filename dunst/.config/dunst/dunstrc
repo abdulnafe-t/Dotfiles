@@ -347,19 +347,19 @@
     # Otherwise the "#" and following would be interpreted as a comment.
     background = "#1d1d1d"
     foreground = "#888888"
-    frame_color = "#692a12"
+    frame_color = "#003a7f"
     timeout = 10
-    highlight = "#692a12"
+    highlight = "#003a7f"
 
 [urgency_normal]
     background = "#0D0E1C"
     foreground = "#ffffff"
-    frame_color = "#5f9f6f"
+    frame_color = "#ffffff"
     timeout = 10
     override_pause_level = 30
     # Icon for notifications with normal urgency
     default_icon = dialog-information
-    highlight = "#5f9f6f"
+    highlight = "#ffffff"
 
 [urgency_critical]
     background = "#000000"
