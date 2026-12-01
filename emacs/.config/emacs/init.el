@@ -1689,7 +1689,10 @@ With prefix arg, prompt for a directory. Otherwise, search in the
 (use-package expand-region
   :ensure t
   :custom
-  (expand-region-smart-cursor t))
+  (expand-region-smart-cursor t)
+  :config
+  (require 'cc-mode-expansions)
+  (er/enable-mode-expansions 'c-ts-base-mode #'er/add-cc-mode-expansions))
 
 ;;; ‘Gnus’
 (load "~/.config/emacs/gnus-config.el")
