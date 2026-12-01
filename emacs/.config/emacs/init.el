@@ -950,40 +950,42 @@
     (push r (cdr (assoc t jinx-exclude-regexps))))
 
   (defun a-t/jinx-skip-path-p (start)
-    "Skip if the preceding text forms an absolute path.
-    Meant to be used in ‘jinx--predicates’ to skip file paths."
+    "Skip if the text at START forms an absolute path."
     (save-excursion
       (goto-char start)
       (thing-at-point-file-at-point)))
 
   (push #'a-t/jinx-skip-path-p jinx--predicates)
 
-  (defun a-t/jinx-skip-package-p (word-start)
-    "Skip if the word at point is an installed package name.
-    Handles hyphenated package names in emacs-lisp-mode.
-    Meant to be used in ‘jinx--predicates.’"
+  (defun a-t/jinx-skip-package-p (start)
+    "Skip if the word at START is an installed package name."
     (save-excursion
-      (goto-char word-start)
-      (let ((start-pos (point)))
-        (skip-chars-forward "a-zA-Z0-9-")
-        (let* ((potential-name
-                (downcase (buffer-substring-no-properties start-pos (point))))
-               (pkg (intern-soft potential-name)))
-          (when (and pkg (featurep pkg))
-            (point))))))
+      (goto-char start)
+      (skip-chars-forward "a-zA-Z0-9-")
+      (let* ((potential-name
+              (downcase (buffer-substring-no-properties start (point))))
+             (pkg (intern-soft potential-name)))
+        (when (and pkg (featurep pkg))
+          (point)))))
 
   (push #'a-t/jinx-skip-package-p jinx--predicates)
 
-  (defun a-t/jinx-skip-angle-bracketed-p (word-start)
-    "Skip words enclosed in angle brackets, e.g. C/C++ library names.
-Meant to be used in ‘jinx--predicates’."
+  (defun a-t/jinx-skip-include-p (start)
+    "Skip #included header names."
     (save-excursion
-      (goto-char word-start)
-      (skip-chars-forward "^[:space:]<>")
-      (and (eq (char-before word-start) ?<)
-           (eq (char-after) ?>))))
+      (goto-char start)
+      (beginning-of-line)
+      (when (and (looking-at (rx bol
+                                 (* blank)
+                                 "#"
+                                 (* blank)
+                                 "include"
+                                 (* blank)
+                                 (any "\"<")))
+                 (<= (match-end 0) start))
+        (line-end-position))))
 
-  (push #'a-t/jinx-skip-angle-bracketed-p jinx--predicates))
+  (push #'a-t/jinx-skip-include-p jinx--predicates))
 
 ;;;; Extensions: ‘abbrevs’
 (use-package abbrev ; Builtin, used to automatically correct common misspellings
