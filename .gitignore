@@ -1,0 +1,7 @@
+.git/*
+.cache/
+*~
+.user-lisp-autoloads.el
+\#*\#
+*.elc
+custom.el
