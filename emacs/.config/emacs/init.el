@@ -385,7 +385,8 @@
 
   (ef-night-palette-overrides
    `((bg-main "#000000")
-     (bg-mode-line-active ,season-dim)))
+     (bg-mode-line-active ,season-dim)
+     (preprocessor blue-cooler)))
 
   (ef-melissa-dark-palette-overrides
    `((bg-main "#000000")
