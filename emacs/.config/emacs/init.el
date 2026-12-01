@@ -1136,7 +1136,7 @@ With prefix arg, prompt for a directory. Otherwise, search in the
 (use-package find-dired
   :bind
   ("M-s d" . find-name-dired)
-  ("M-s f" . find-dired-with-command)
+  ("M-s D" . find-dired-with-command)
   :custom
   (find-ls-option '("-exec ls -ldAgho {} +" . "-ldAgho"))
   (find-dired-refine-function #'a-t/apply-use-icons-dired))
