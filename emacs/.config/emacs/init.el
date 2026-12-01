@@ -648,8 +648,46 @@
                       (pyvenv-mode))))
 
 (use-package c-ts-mode
+
+  :preface
+
+  (defun a-t/new-cpp-project (name &optional where)
+    "Create a new C++ project from the template under \"~/Templates/C++/\"."
+    (interactive
+     (list
+      (read-string "Project name: ")
+      (if current-prefix-arg
+          (read-directory-name "Create new C++ project under: ")
+        "~/Projects")))
+
+    (require 'vc)
+
+    (let* ((new-path (expand-file-name name (file-name-as-directory where)))
+           (new-makefile (expand-file-name "Makefile" new-path)))
+
+      (if (file-exists-p new-path)
+          (user-error "A file with that name already exists: %s" new-path)
+
+        (copy-directory "~/Templates/C++" new-path nil t)
+
+        (with-temp-buffer
+          (insert-file-contents new-makefile)
+          (goto-char (point-min))
+          (while (search-forward "__PROJECT_NAME__" nil t)
+            (replace-match name t t))
+          (write-region (point-min) (point-max) new-makefile nil 'silent))
+
+        (let ((default-directory new-path))
+          (vc-create-repo 'Git)
+          (vc-register (list 'Git (list new-path)))
+          (vc-checkin (list new-path) 'Git "chore: initial commit"))
+
+        (message "Created project %s" new-path)
+        (dired new-path))))
+
   :hook
   (c-ts-base-mode . a-t/c-config)
+
   :config
 
   (defun a-t/c-config ():
