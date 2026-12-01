@@ -947,12 +947,18 @@
   (ibuffer-old-time 4)
   (ibuffer-human-readable-size t))
 
-;;;; Extensions: ‘ibuffer-vc’
-(use-package ibuffer-vc
+;;;; Extensions: ‘ibuffer-project’
+(use-package ibuffer-project
   :ensure t
   :after ibuffer
   :hook
-  (ibuffer-mode . ibuffer-vc-set-filter-groups-by-vc-root))
+  (ibuffer-hook . (lambda ()
+                    (setq ibuffer-filter-groups (ibuffer-project-generate-filter-groups))
+                    (unless (eq ibuffer-sorting-mode 'project-file-relative)
+                      (ibuffer-do-sort-by-project-file-relative))))
+
+  :custom
+  (ibuffer-project-use-cache t))
 
 ;;;; Extensions: ‘jinx’
 (use-package jinx
