@@ -7,6 +7,7 @@ TARGET_NAME := __PROJECT_NAME__
 # --- Compiler settings --------------------------------------------------------
 
 CXX := clang++
+LDFLAGS += -fuse-ld=lld
 
 BASE_CXXFLAGS ?= -std=c++23 -pedantic-errors -Werror -Wshadow -Wall -Wextra	\
 -Wconversion -Wsign-conversion -Wnrvo -Wtype-limits
