@@ -938,8 +938,6 @@
    :map ibuffer-mode-map
    ([remap next-line] . ibuffer-forward-line)
    ([remap previous-line] . ibuffer-backward-line))
-  :hook
-  (ibuffer-mode . ibuffer-auto-mode)
   :custom
   (ibuffer-display-summary nil)
   (ibuffer-expert t)
