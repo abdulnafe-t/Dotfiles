@@ -9,6 +9,8 @@ TARGET_NAME := __PROJECT_NAME__
 CXX := clang++
 LDFLAGS += -fuse-ld=lld
 
+CPPFLAGS += -I$(SRC_DIR)
+
 BASE_CXXFLAGS ?= -std=c++23 -pedantic-errors -Werror -Wshadow -Wall -Wextra	\
 -Wconversion -Wsign-conversion -Wnrvo -Wtype-limits
 
@@ -20,12 +22,16 @@ REL_CXXFLAGS  ?= -O3 -g0    -DNDEBUG
 DEB_CXXFLAGS  ?= -O0 -ggdb3 -DDEBUG
 
 DEP_FLAGS = -MT "$@" -MMD -MP -MF "$(@:.o=.Td)"
-CDB_FLAGS = -MJ "$(@:.o=.json)"
+CDB_FLAGS = -MJ "$(@:.o=.Tjson)"
 
 REL_FLAGS := $(BASE_CXXFLAGS) $(REL_CXXFLAGS) $(CXXFLAGS)
 DEB_FLAGS := $(BASE_CXXFLAGS) $(DEB_CXXFLAGS) $(CXXFLAGS)
 
-CPPFLAGS += -I$(SRC_DIR)
+WIN_LDFLAGS  += -static -pthread
+WIN_CXXFLAGS += --target=x86_64-w64-mingw32
+
+WIN_REL_FLAGS := $(REL_FLAGS) $(WIN_CXXFLAGS)
+WIN_DEB_FLAGS := $(DEB_FLAGS) $(WIN_CXXFLAGS)
 
 # --- Files & directories ------------------------------------------------------
 
@@ -34,22 +40,29 @@ REL_DIR  := bin
 DEB_DIR  := debug
 TEST_DIR := tests
 
-CDB := compile_commands.json
-
-SOURCES  := $(shell find $(SRC_DIR) -name "*.cpp")
-SRC_DIRS := $(shell find $(SRC_DIR) -type d)
-
-REL_TARGET  := $(REL_DIR)/$(TARGET_NAME)
-REL_OBJECTS := $(patsubst $(SRC_DIR)/%.cpp,$(REL_DIR)/%.o,$(SOURCES))
-REL_DEPS    := $(REL_OBJECTS:.o=.d)
-
-DEB_TARGET  := $(DEB_DIR)/$(TARGET_NAME)
-DEB_OBJECTS := $(patsubst $(SRC_DIR)/%.cpp,$(DEB_DIR)/%.o,$(SOURCES))
-DEB_DEPS    := $(DEB_OBJECTS:.o=.d)
+WIN_REL_DIR := win32
+WIN_DEB_DIR := win32-debug
 
 PREFIX     ?= $(HOME)/.local
 INS_DIR    := $(PREFIX)/bin
 INS_TARGET := $(INS_DIR)/$(TARGET_NAME)
+
+SOURCES  := $(shell find $(SRC_DIR) -name "*.cpp")
+SRC_DIRS := $(shell find $(SRC_DIR) -type d)
+
+define PREPARE
+$(1)_TARGET  := $($(1)_DIR)/$(TARGET_NAME)$(2)
+$(1)_OBJECTS := $$(patsubst $(SRC_DIR)/%.cpp,$($(1)_DIR)/%.o,$(SOURCES))
+$(1)_DEPS    := $$($(1)_OBJECTS:.o=.d)
+$(1)_CDBS    := $$($(1)_OBJECTS:.o=.json)
+endef
+
+$(eval $(call PREPARE,REL))
+$(eval $(call PREPARE,DEB))
+$(eval $(call PREPARE,WIN_REL,.exe))
+$(eval $(call PREPARE,WIN_DEB,.exe))
+
+CDB := compile_commands.json
 
 # --- Make flags ---------------------------------------------------------------
 
@@ -63,125 +76,154 @@ endif
 
 MAKEFLAGS += --no-builtin-rules
 
+## Set this variable non-empty to get verbose output, e.g. ‘make V=1 all’
+V :=
+
 # ==============================================================================
 # === Rules
 # ==============================================================================
 
-.PHONY: all run clean debug release run-release run-debug install uninstall
-
 .DELETE_ON_ERROR:
 .SECONDEXPANSION:
 
-.DEFAULT_GOAL := release
+$(V).SILENT:
 
-## Compile this program and run its test suite
-all: release test
+.PHONY: all
+## Compile __PROJECT_NAME__ and run its test suite
+all: debug test
+
+$(CDB):
 
 # --- Canned recipes -----------------------------------------------------------
 
 define COMPILE
 $(CXX) -o "$@" -c "$<" $(CPPFLAGS) $(BUILDFLAGS) $(DEP_FLAGS) $(CDB_FLAGS)
-$(MESSAGE) Compiled "$@"
 endef
 
 define POSTCOMPILE
-mv -f "$(@:.o=.Td)" "$(@:.o=.d)" && touch "$@"
+mv -f "$(@:.o=.Td)" "$(@:.o=.d)"       && \
+mv -f "$(@:.o=.Tjson)" "$(@:.o=.json)" && \
+touch "$@"                             && \
+$(MESSAGE) Compiled "$@"
 endef
 
 define LINK
 $(CXX) $(BUILDFLAGS) $(LDFLAGS) -o "$@" $(filter %.o %.a,$^) $(LDLIBS)
-$(MESSAGE) Linked "$@"
-$(shell sed -e '1s/^/[\n/' -e '$$s/,$$/\n]/' $(patsubst %.o,%.json,$(filter	\
-%.o %.a,$^)) > "$(dir $@)"/$(CDB))
-$(MESSAGE) Generated "$(dir $@)"$(CDB)
-$(shell ln -fsr $(addprefix "$(dir $@)",$(CDB)) .)
-$(MESSAGE) "Updated top-level" $(CDB)
 endef
 
-# --- Macros -------------------------------------------------------------------
+define POSTLINK
+sed -e '1s/^/[\n/' -e '$$s/,$$/\n]/'                               \
+$(patsubst %.o,%.json,$(filter %.o,$^)) > "$(dir $@)"$(CDB)     && \
+$(MESSAGE) Generated "$(dir $@)$(CDB)"                          && \
+ln -fsr "$(dir $@)"$(CDB) .                                     && \
+$(MESSAGE) "Top-level $(CDB) now points to" "$(dir $@)$(CDB)"   && \
+touch "$@"                                                      && \
+$(MESSAGE) Linked "$@"
+endef
 
-MESSAGE := printf '  %s %s\n'
+define BUILD
+$($(1)_TARGET): BUILDFLAGS = $($(1)_FLAGS)
+$($(1)_TARGET): $($(1)_OBJECTS) $(SRC_DIRS) \
+$($(1)_DIR)/$(CDB) | $$$$(dir $$$$@) $(CDB)
+	$$(LINK)
+	$$(POSTLINK)
 
-# --- Release build ------------------------------------------------------------
+$($(1)_DIR)/%.o: BUILDFLAGS = $($(1)_FLAGS)
+$($(1)_DIR)/%.o: $(SRC_DIR)/%.cpp           \
+$($(1)_DIR)/%.d Makefile                    \
+$($(1)_DIR)/%.json | $$$$(dir $$$$@)
+	$$(COMPILE)
+	$$(POSTCOMPILE)
 
+$($(1)_DEPS):
+$($(1)_CDBS):
+$($(1)_DIR)/$(CDB):
+endef
+
+define REMOVE
+$(if $(wildcard $(1)),
+$(RM) -r -- "$(1)" && $(MESSAGE) Removed "$(1)")
+endef
+
+define MESSAGE
+printf '%s %s\n'
+endef
+
+# --- Build --------------------------------------------------------------------
+
+.PHONY: release
 ## Build in release mode
 release: $(REL_TARGET)
+$(eval $(call BUILD,REL))
 
-$(REL_TARGET): BUILDFLAGS = $(REL_FLAGS)
-$(REL_TARGET): $(REL_OBJECTS) $(SRC_DIRS) | $$(dir $$@)
-	@$(LINK)
-
-$(REL_DIR)/%.o: BUILDFLAGS = $(REL_FLAGS)
-$(REL_DIR)/%.o: $(SRC_DIR)/%.cpp $(REL_DIR)/%.d Makefile | $$(dir $$@)
-	@$(COMPILE)
-	@$(POSTCOMPILE)
-
-$(REL_DEPS):
-
-# --- Debug build --------------------------------------------------------------
-
+.PHONY: debug
 ## Build in debug mode
 debug: $(DEB_TARGET)
+$(eval $(call BUILD,DEB))
 
-$(DEB_TARGET): BUILDFLAGS = $(DEB_FLAGS)
-$(DEB_TARGET): $(DEB_OBJECTS) $(SRC_DIRS) | $$(dir $$@)
-	@$(LINK)
+.PHONY: win32
+## Cross-compile for 64-bit Windows (needs MinGW-w64)
+win32: $(WIN_REL_TARGET)
+$(WIN_REL_TARGET): LDFLAGS += $(WIN_LDFLAGS)
+$(eval $(call BUILD,WIN_REL))
 
-$(DEB_DIR)/%.o: BUILDFLAGS = $(DEB_FLAGS)
-$(DEB_DIR)/%.o: $(SRC_DIR)/%.cpp $(DEB_DIR)/%.d Makefile | $$(dir $$@)
-	@$(COMPILE)
-	@$(POSTCOMPILE)
-
-$(DEB_DEPS):
+.PHONY: win32-debug
+## Cross-compile for 64-bit Windows with debug symbols
+win32-debug: $(WIN_DEB_TARGET)
+$(WIN_DEB_TARGET): LDFLAGS += $(WIN_LDFLAGS)
+$(eval $(call BUILD,WIN_DEB))
 
 # --- Directories --------------------------------------------------------------
 
 %/:
-	@mkdir -p "$@" && $(MESSAGE) Created "$@"
+	mkdir -p "$@" && $(MESSAGE) Created "$@"
 
 # --- Run ----------------------------------------------------------------------
 
-## Equivalent to ‘make run-release’
-run: run-release
+.PHONY: run
+## Equivalent to ‘make run-debug’
+run: run-debug
 
+.PHONY: run-release
 ## Run the release build; build it first if necessary
 run-release: $(REL_TARGET)
 	"./$(REL_TARGET)"
 
+.PHONY: run-debug
 ## Run the debug build; build it first if necessary
 run-debug: $(DEB_TARGET)
 	"./$(DEB_TARGET)"
 
 # --- Install ------------------------------------------------------------------
 
-## Install the release build on the system; build it first if necessary
+.PHONY: install
+## Install the debug build on the system; build it first if necessary
 install: $(INS_TARGET)
 
-$(INS_TARGET): $(REL_TARGET) | $$(dir $$@)
-	@install -m 755 -- "$(REL_TARGET)" "$(INS_TARGET)" && \
-		$(MESSAGE) "Installed" "$(INS_TARGET)"
+$(INS_TARGET): $(DEB_TARGET) | $$(dir $$@)
+	install -m 755 -- "$(DEB_TARGET)" "$(INS_TARGET)" && \
+	$(MESSAGE) Installed "$(INS_TARGET)"
 
-## Uninstall this program
+.PHONY: uninstall
+## Uninstall __PROJECT_NAME__
 uninstall:
-	@if [ -e "$(INS_TARGET)" ]; then \
-		$(RM) -- "$(INS_TARGET)" && $(MESSAGE) Removed "$(INS_TARGET)"; \
-	else \
-		$(MESSAGE) "$(INS_TARGET)" "Not installed" ; \
-	fi
+	$(if $(wildcard $(INS_TARGET)), \
+	$(call REMOVE,$(INS_TARGET)))
 
 # --- Clean --------------------------------------------------------------------
 
-## Remove build artifacts for release, debug, and tests
+.PHONY: clean
+## Remove all build artifacts
 clean:
-	@$(RM) -r -- $(REL_DIR)
-	@$(MESSAGE) Removed "$(REL_DIR)"
-	@$(RM) -r -- $(DEB_DIR)
-	@$(MESSAGE) Removed "$(DEB_DIR)"
-	@$(RM) -r -- $(CDB)
-	@$(MESSAGE) Removed "$(CDB)"
+	$(call REMOVE,$(REL_DIR))
+	$(call REMOVE,$(DEB_DIR))
+	$(call REMOVE,$(WIN_REL_DIR))
+	$(call REMOVE,$(WIN_DEB_DIR))
+	$(call REMOVE,$(CDB))
 
 # --- Help ---------------------------------------------------------------------
 
+.PHONY: help
 ## Show this help message
 help:
 	@echo "$$(tput bold)Available rules:$$(tput sgr0)"
@@ -206,7 +248,7 @@ help:
 		-v col_on="$$(tput bold)" \
 		-v col_off="$$(tput sgr0)" \
 	'{ \
-		printf "make %s%*s%s ", col_on, -indent, $$1, col_off; \
+		printf "%s%*s%s ", col_on, -indent, $$1, col_off; \
 		n = split($$2, words, " "); \
 		line_length = ncol - indent; \
 		for (i = 1; i <= n; i++) { \
@@ -220,6 +262,6 @@ help:
 		printf "\n"; \
 	}'
 
-include $(wildcard $(REL_DEPS) $(DEB_DEPS))
+include $(wildcard $(REL_DEPS) $(DEB_DEPS) $(WIN_REL_DEPS) $(WIN_DEB_DEPS))
 
 include $(TEST_DIR)/tests.mk
